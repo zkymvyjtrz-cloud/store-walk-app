@@ -1927,293 +1927,422 @@ function generateAndSharePDF() {
   const { jsPDF } = window.jspdf;
   const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'letter' });
  
-  const W = 215.9, margin = 18, col = W - margin*2;
+  const W = 215.9, margin = 18, col = W - margin * 2;
+  const PAGE_BOTTOM = 268; // usable bottom before footer
   let y = 0;
  
-  const checkPage = (needed = 10) => {
-    if (y + needed > 270) { doc.addPage(); y = margin; }
-  };
- 
-  const hex2rgb = hex => {
-    const r = parseInt(hex.slice(1,3),16), g = parseInt(hex.slice(3,5),16), b = parseInt(hex.slice(5,7),16);
-    return [r,g,b];
-  };
- 
+  // ── CORE HELPERS ──
+  const hex2rgb = hex => [
+    parseInt(hex.slice(1,3),16),
+    parseInt(hex.slice(3,5),16),
+    parseInt(hex.slice(5,7),16)
+  ];
   const setColor = hex => doc.setTextColor(...hex2rgb(hex));
-  const setFill = hex => doc.setFillColor(...hex2rgb(hex));
+  const setFill  = hex => doc.setFillColor(...hex2rgb(hex));
+  const setDraw  = hex => doc.setDrawColor(...hex2rgb(hex));
  
-  // Header band
+  // Smart page break — ensures header never orphans at bottom
+  // minKeep = minimum content height that must fit on same page as header
+  const checkPage = (needed = 10) => {
+    if (y + needed > PAGE_BOTTOM) {
+      doc.addPage();
+      y = margin;
+    }
+  };
+ 
+  // Strip emojis and clean text for PDF rendering
+  const cleanText = str => {
+    if (!str) return '—';
+    return String(str)
+      .replace(/✅\s*/g, '')
+      .replace(/⚠️\s*/g, '')
+      .replace(/🔴\s*/g, '')
+      .replace(/✓/g, 'Yes')
+      .replace(/[^-~]/g, '')   // remove non-ASCII
+      .trim() || '—';
+  };
+ 
+  // Yes/No with clean symbols (no emoji)
+  const yn = v => v ? 'Yes  ✓' : 'No  ✗';
+ 
+  // Rating text
+  const ratingText = v => {
+    if (!v) return null; // null = skip this row
+    return `${v}/5  ${['','Poor','Below Avg','Average','Good','Excellent'][v]}`;
+  };
+ 
+  // Clean status label for equipment
+  const eqStatus = s => {
+    if (!s) return null;
+    if (s.includes('Good')) return 'Good — No Action Needed';
+    if (s.includes('Worn')) return 'Worn — Monitor / Schedule Replacement';
+    if (s.includes('Replace')) return 'Replace — Immediate Action Needed';
+    return cleanText(s);
+  };
+ 
+  // Clean date codes / shrink level labels
+  const cleanLabel = s => {
+    if (!s) return null;
+    return s
+      .replace(/✅\s*/g,'').replace(/⚠️\s*/g,'').replace(/🔴\s*/g,'')
+      .replace(/[^-~]/g,'').trim() || null;
+  };
+ 
+  // ── SECTION HEADER ──
+  // Accepts a minKeep value so header + first N rows never split
+  const sectionHeader = (title, minKeep = 30) => {
+    checkPage(9 + minKeep); // header height + minimum rows
+    setFill('#1a3a2a');
+    doc.rect(margin, y, col, 10, 'F');
+    setFill('#2e7a50');
+    doc.rect(margin, y + 10, col, 1.5, 'F');
+    doc.setFont('helvetica','bold');
+    doc.setFontSize(8.5);
+    setColor('#ffffff');
+    doc.text(title.toUpperCase(), margin + 5, y + 7);
+    y += 14;
+  };
+ 
+  // ── ROW HELPER ──
+  // Left label, right value — wraps long values, pushes y accordingly
+  const row = (label, value) => {
+    if (value === null || value === undefined) return; // skip empty
+    const valStr = String(value);
+    const labelMaxW = 90;
+    const valueMaxW = col - labelMaxW - 4;
+ 
+    // Measure wrapped lines
+    doc.setFont('helvetica','normal'); doc.setFontSize(8.5);
+    const valueLines = doc.splitTextToSize(valStr, valueMaxW);
+    const rowH = Math.max(9, valueLines.length * 5.2 + 4);
+ 
+    checkPage(rowH);
+ 
+    // Background alternate rows for readability
+    setFill('#f9fcfa');
+    doc.rect(margin, y, col, rowH, 'F');
+    setDraw('#dceee4');
+    doc.setLineWidth(0.2);
+    doc.line(margin, y + rowH, margin + col, y + rowH);
+ 
+    // Label
+    doc.setFont('helvetica','normal');
+    doc.setFontSize(8.5);
+    setColor('#5a7a6a');
+    doc.text(label, margin + 4, y + 6);
+ 
+    // Value — bold if short, normal if long
+    const isBold = valStr.length <= 35;
+    doc.setFont('helvetica', isBold ? 'bold' : 'normal');
+    doc.setFontSize(8.5);
+    setColor('#0d2118');
+    doc.text(valueLines, margin + col - 4, y + 6, { align: 'right' });
+ 
+    y += rowH;
+  };
+ 
+  // ── NOTES BLOCK ──
+  // Full-width indented notes paragraph
+  const notesBlock = (label, text) => {
+    if (!text || !text.trim()) return;
+    const lines = doc.splitTextToSize(text.trim(), col - 10);
+    checkPage(lines.length * 5.2 + 12);
+    setFill('#f2fbf6');
+    doc.rect(margin, y, col, lines.length * 5.2 + 9, 'F');
+    setDraw('#c8e6d4');
+    doc.setLineWidth(0.3);
+    doc.rect(margin, y, 2.5, lines.length * 5.2 + 9, 'F'); // left accent bar
+    doc.setFont('helvetica','bold'); doc.setFontSize(7.5);
+    setColor('#2e7a50');
+    doc.text(label.toUpperCase(), margin + 6, y + 5.5);
+    doc.setFont('helvetica','normal'); doc.setFontSize(8.5);
+    setColor('#1a3a2a');
+    doc.text(lines, margin + 6, y + 11);
+    y += lines.length * 5.2 + 12;
+  };
+ 
+  // ── SPACER ──
+  const spacer = (h = 4) => { y += h; };
+ 
+  // ══════════════════════════════════════════
+  // PAGE 1 HEADER
+  // ══════════════════════════════════════════
   setFill('#1a3a2a');
-  doc.rect(0, 0, W, 38, 'F');
+  doc.rect(0, 0, W, 40, 'F');
   setFill('#2e7a50');
-  doc.rect(0, 34, W, 4, 'F');
+  doc.rect(0, 36, W, 4, 'F');
  
-  doc.setFont('helvetica','bold');
-  doc.setFontSize(22);
-  setColor('#ffffff');
-  doc.text('PRODUCE STORE WALK', margin, 16);
- 
-  doc.setFontSize(11);
-  doc.setFont('helvetica','normal');
-  setColor('#7dd4a4');
-  doc.text(`Store #${walk.storeNum} ${walk.storeName}`, margin, 24);
-  doc.text(`${formatDate(walk.date)}  ·  ${walk.purpose || 'Store Walk'}  ·  RC: ${walk.rc || '—'}`, margin, 30);
- 
-  // Score badge
-  const { grade } = gradeFromScore(walk.score);
-  setFill('#3a9862');
-  doc.roundedRect(W - margin - 38, 5, 38, 24, 3, 3, 'F');
+  // Title
   doc.setFont('helvetica','bold');
   doc.setFontSize(20);
   setColor('#ffffff');
-  doc.text(walk.score ? String(walk.score) : '—', W - margin - 19, 19, { align: 'center' });
-  doc.setFontSize(7);
-  setColor('#b3e8cc');
-  doc.text(grade.toUpperCase(), W - margin - 19, 25, { align: 'center' });
+  doc.text('PRODUCE STORE WALK', margin, 14);
  
-  y = 46;
+  // Subtitle line
+  doc.setFont('helvetica','normal');
+  doc.setFontSize(10);
+  setColor('#7dd4a4');
+  doc.text(`Store #${walk.storeNum || '—'}  ${walk.storeName || ''}`, margin, 22);
+  const headerLine2 = `${formatDate(walk.date)}  ·  ${walk.purpose || 'Store Walk'}  ·  RC: ${walk.rc || '—'}`;
+  doc.text(headerLine2, margin, 29);
+  if (walk.pm) {
+    doc.setFontSize(8.5); setColor('#b3e8cc');
+    doc.text(`PM Present: ${walk.pm}`, margin, 35);
+  }
  
-  // Quick info row
+  // Score badge
+  const { grade } = gradeFromScore(walk.score);
+  setFill('#2e7a50');
+  doc.roundedRect(W - margin - 36, 6, 36, 26, 3, 3, 'F');
+  setFill('#3a9862');
+  doc.roundedRect(W - margin - 35, 7, 34, 20, 2, 2, 'F');
+  doc.setFont('helvetica','bold'); doc.setFontSize(22);
+  setColor('#ffffff');
+  doc.text(walk.score ? String(walk.score) : '—', W - margin - 18, 22, { align: 'center' });
+  doc.setFont('helvetica','bold'); doc.setFontSize(6.5);
+  setColor('#d4f4e4');
+  doc.text(grade.toUpperCase(), W - margin - 18, 29, { align: 'center' });
+ 
+  y = 48;
+ 
+  // ── INFO BAR ──
   const infoItems = [
     ['District', walk.district || '—'],
-    ['PM Present', walk.pm || '—'],
     ['Time', walk.time || '—'],
-    ['Date Codes', walk.dates?.split(' ')[0] || '—'],
-    ['Shrink Level', walk.shrinkLevel?.split(' ')[0] || '—'],
+    ['Date Codes', cleanLabel(walk.dates) || '—'],
+    ['Shrink Level', walk.shrinkLevel ? (walk.shrinkLevel.includes('Below') ? 'Below Target' : walk.shrinkLevel.includes('On Target') ? 'On Target' : walk.shrinkLevel.includes('Significantly') ? 'Significantly Above' : 'Above Target') : '—'],
+    ['Photo Count', String((walk.photos || []).length)],
   ];
   const iw = col / infoItems.length;
-  setFill('#f2fbf6');
-  doc.rect(margin, y, col, 14, 'F');
-  doc.setDrawColor(212, 232, 220);
+  setFill('#eaf6f0');
+  doc.rect(margin, y, col, 16, 'F');
+  setDraw('#b8dcc8');
   doc.setLineWidth(0.3);
-  doc.rect(margin, y, col, 14);
+  doc.rect(margin, y, col, 16);
+  // vertical dividers
+  for (let i = 1; i < infoItems.length; i++) {
+    doc.setLineWidth(0.2);
+    doc.line(margin + i * iw, y + 2, margin + i * iw, y + 14);
+  }
   infoItems.forEach((item, i) => {
-    const x = margin + i * iw + iw/2;
-    doc.setFont('helvetica','normal'); doc.setFontSize(7.5);
+    const x = margin + i * iw + iw / 2;
+    doc.setFont('helvetica','normal'); doc.setFontSize(7);
     setColor('#7a9988');
-    doc.text(item[0], x, y + 5.5, { align: 'center' });
-    doc.setFont('helvetica','bold'); doc.setFontSize(9.5);
-    setColor('#1a3a2a');
-    doc.text(item[1], x, y + 12, { align: 'center' });
-  });
-  y += 18;
- 
-  // SECTION HEADER helper
-  const sectionHeader = (title, icon = '') => {
-    checkPage(14);
-    setFill('#e0f5eb');
-    doc.rect(margin, y, col, 9, 'F');
-    doc.setFont('helvetica','bold'); doc.setFontSize(9);
-    setColor('#1f4d35');
-    doc.text(title.toUpperCase(), margin + 4, y + 6.2);
-    y += 12;
-  };
- 
-  // ROW helper
-  const row = (label, value, isLast = false) => {
-    checkPage(8);
-    doc.setFont('helvetica','normal'); doc.setFontSize(8.5);
-    setColor('#7a9988');
-    doc.text(label, margin + 2, y + 5);
-    doc.setFont('helvetica', value && value.length > 40 ? 'normal' : 'bold'); doc.setFontSize(8.5);
+    doc.text(item[0], x, y + 6, { align: 'center' });
+    doc.setFont('helvetica','bold'); doc.setFontSize(8.5);
     setColor('#0d2118');
-    const maxW = col - 60;
-    const lines = doc.splitTextToSize(String(value || '—'), maxW);
-    doc.text(lines, W - margin - 2, y + 5, { align: 'right' });
-    if (!isLast) {
-      doc.setDrawColor(220, 235, 225); doc.setLineWidth(0.2);
-      doc.line(margin, y + 8, W - margin, y + 8);
-    }
-    y += Math.max(8, lines.length * 5 + 4);
-  };
+    // truncate long values
+    const val = item[1].length > 14 ? item[1].slice(0,13) + '.' : item[1];
+    doc.text(val, x, y + 13, { align: 'center' });
+  });
+  y += 20;
  
-  const ratingText = v => {
-    if (!v) return 'Not rated';
-    return `${v}/5 · ${['','Poor','Below Avg','Average','Good','Excellent'][v]}`;
-  };
+  // ══════════════════════════════════════════
+  // SECTION ORDER (per your preference):
+  // 1. Executive Summary & Action Items
+  // 2. Department Overview
+  // 3. Product Quality
+  // 4. Shrink & Waste
+  // 5. Temperatures & Conditions
+  // 6. Team & Operations
+  // 7. Equipment Conditions
+  // 8. Walk Notes
+  // 9. Photos
+  // ══════════════════════════════════════════
  
-  // Summary
-  if (walk.summary) {
-    sectionHeader('Executive Summary');
-    checkPage(6);
-    doc.setFont('helvetica','normal'); doc.setFontSize(9);
-    setColor('#1a3a2a');
-    const lines = doc.splitTextToSize(walk.summary, col);
-    doc.text(lines, margin + 2, y);
-    y += lines.length * 5 + 4;
-    if (walk.followup) {
-      doc.setFont('helvetica','bold'); doc.setFontSize(8.5); setColor('#266040');
-      doc.text('Follow-Up Items:', margin + 2, y); y += 5;
-      doc.setFont('helvetica','normal'); setColor('#0d2118');
-      const fl = doc.splitTextToSize(walk.followup, col - 4);
-      doc.text(fl, margin + 4, y); y += fl.length * 5 + 4;
-    }
-    y += 2;
+  // ── 1. EXECUTIVE SUMMARY ──
+  if (walk.summary || walk.followup) {
+    sectionHeader('Executive Summary & Action Items', 20);
+    if (walk.summary) notesBlock('Summary', walk.summary);
+    if (walk.followup) notesBlock('Priority Follow-Up Items', walk.followup);
+    if (walk.actionItems) notesBlock('Action Items', walk.actionItems);
+    spacer(4);
   }
  
-  // Department
-  sectionHeader('Department Overview');
-  row('Cleanliness', ratingText(walk.cleanliness));
-  row('Signage & Pricing', ratingText(walk.signage));
-  row('Case Fullness', ratingText(walk.fullness));
-  row('Planogram Compliance', ratingText(walk.planogram));
-  row('Promo Execution', ratingText(walk.promo));
-  if (walk.deptNotes) row('Notes', walk.deptNotes);
+  // ── 2. DEPARTMENT OVERVIEW ──
+  const deptRatings = [
+    ['Cleanliness', ratingText(walk.cleanliness)],
+    ['Signage & Pricing Compliance', ratingText(walk.signage)],
+    ['Case & Display Fullness', ratingText(walk.fullness)],
+    ['Planogram / Reset Compliance', ratingText(walk.planogram)],
+    ['Promotional Display Execution', ratingText(walk.promo)],
+  ].filter(r => r[1] !== null);
+  if (deptRatings.length || walk.deptNotes) {
+    sectionHeader('Department Overview', deptRatings.length * 9 + 6);
+    deptRatings.forEach(r => row(r[0], r[1]));
+    if (walk.deptNotes) { spacer(2); notesBlock('Department Notes', walk.deptNotes); }
+    spacer(4);
+  }
  
-  // Quality
-  sectionHeader('Product Quality');
-  row('Wet Rack / Service Case', ratingText(walk.wet));
-  row('Berries', ratingText(walk.berries));
-  row('Tropical / Specialty', ratingText(walk.tropical));
-  row('Apples / Pears', ratingText(walk.apples));
-  row('Cut Fruit / Value-Added', ratingText(walk.cutfruit));
-  row('Organic Section', ratingText(walk.organic));
-  if (walk.dates) row('Date Code Compliance', walk.dates);
-  if (walk.qualityNotes) row('Quality Notes', walk.qualityNotes);
+  // ── 3. PRODUCT QUALITY ──
+  const qualRatings = [
+    ['Wet Rack / Service Case', ratingText(walk.wet)],
+    ['Berries', ratingText(walk.berries)],
+    ['Tropical / Specialty Fruit', ratingText(walk.tropical)],
+    ['Apple / Pear Condition', ratingText(walk.apples)],
+    ['Cut Fruit / Value-Added', ratingText(walk.cutfruit)],
+    ['Organic Section', ratingText(walk.organic)],
+  ].filter(r => r[1] !== null);
+  const dateLabel = cleanLabel(walk.dates);
+  if (qualRatings.length || dateLabel || walk.qualityNotes) {
+    sectionHeader('Product Quality', qualRatings.length * 9 + 6);
+    qualRatings.forEach(r => row(r[0], r[1]));
+    if (dateLabel) row('Date Code Compliance', dateLabel);
+    if (walk.qualityNotes) { spacer(2); notesBlock('Quality Notes', walk.qualityNotes); }
+    spacer(4);
+  }
  
-  // Shrink
-  sectionHeader('Shrink & Waste');
-  row('Shrink Control Rating', ratingText(walk.shrink));
-  if (walk.shrinkLevel) row('Shrink Level', walk.shrinkLevel);
-  row('Banana Box Venting', walk.bananaLog ? 'Yes ✓' : 'No');
-  row('Recovery Area Clean', walk.recovery ? 'Yes ✓' : 'No');
-  row('Are Reworks Being Done', walk.markdown ? 'Yes ✓' : 'No');
-  row('Shrink Tracking Visible', walk.shrinkTrack ? 'Yes ✓' : 'No');
-  if (walk.shrinkNotes) row('Shrink Notes', walk.shrinkNotes);
+  // ── 4. SHRINK & WASTE ──
+  const shrinkRows = [
+    ['Shrink Control Rating', ratingText(walk.shrink)],
+    ['Shrink Level', cleanLabel(walk.shrinkLevel)],
+    ['Banana Box Venting', walk.bananaLog !== undefined ? yn(walk.bananaLog) : null],
+    ['Recovery Area Clean', walk.recovery !== undefined ? yn(walk.recovery) : null],
+    ['Are Reworks Being Done', walk.markdown !== undefined ? yn(walk.markdown) : null],
+    ['Shrink Tracking Visible', walk.shrinkTrack !== undefined ? yn(walk.shrinkTrack) : null],
+  ].filter(r => r[1] !== null);
+  if (shrinkRows.length || walk.shrinkNotes) {
+    sectionHeader('Shrink & Waste', shrinkRows.length * 9 + 6);
+    shrinkRows.forEach(r => row(r[0], r[1]));
+    if (walk.shrinkNotes) { spacer(2); notesBlock('Shrink Observations', walk.shrinkNotes); }
+    spacer(4);
+  }
  
-  // Temps
-  sectionHeader('Temperatures & Conditions');
-  row('Wet Rack Temp', walk.tempWet ? walk.tempWet + '°F' : '—');
-  row('Refrigerated Case Temp', walk.tempCase ? walk.tempCase + '°F' : '—');
-  row('Back Room / Cooler Temp', walk.tempCooler ? walk.tempCooler + '°F' : '—');
-  row('Floral Door Case Temp', walk.tempFloralDoor ? walk.tempFloralDoor + '°F' : '—');
-  row('Floral Low Profile Cut Case Temp', walk.tempFloralCut ? walk.tempFloralCut + '°F' : '—');
-  row('Misting System OK', walk.misting ? 'Yes ✓' : 'No');
-  row('Refrigeration OK', walk.refrigeration ? 'Yes ✓' : 'No');
-  if (walk.tempNotes) row('Temp Notes', walk.tempNotes);
+  // ── 5. TEMPERATURES & CONDITIONS ──
+  const tempRows = [
+    ['Wet Rack Temp', walk.tempWet ? walk.tempWet + ' F' : null],
+    ['Refrigerated Case Temp', walk.tempCase ? walk.tempCase + ' F' : null],
+    ['Back Room / Cooler Temp', walk.tempCooler ? walk.tempCooler + ' F' : null],
+    ['Floral Door Case Temp', walk.tempFloralDoor ? walk.tempFloralDoor + ' F' : null],
+    ['Floral Low Profile Cut Case Temp', walk.tempFloralCut ? walk.tempFloralCut + ' F' : null],
+    ['Misting System Operational', yn(walk.misting)],
+    ['All Refrigeration Functioning', yn(walk.refrigeration)],
+  ].filter(r => r[1] !== null);
+  if (tempRows.length || walk.tempNotes) {
+    sectionHeader('Temperatures & Conditions', tempRows.length * 9 + 6);
+    tempRows.forEach(r => row(r[0], r[1]));
+    if (walk.tempNotes) { spacer(2); notesBlock('Temperature & Equipment Notes', walk.tempNotes); }
+    spacer(4);
+  }
  
-  // Team
-  sectionHeader('Team & Operations');
-  row('Team Engagement', ratingText(walk.team));
-  row('Coverage Adequate', walk.coverage ? 'Yes ✓' : 'No');
-  row('SOP Knowledge', walk.sop ? 'Yes ✓' : 'No');
-  row('FIFO Rotation', walk.rotation ? 'Yes ✓' : 'No');
-  if (walk.teamNotes) row('Team Notes', walk.teamNotes);
-  if (walk.actionItems) row('Action Items', walk.actionItems);
+  // ── 6. TEAM & OPERATIONS ──
+  const teamRows = [
+    ['Team Engagement', ratingText(walk.team)],
+    ['Sufficient Coverage', walk.coverage !== undefined ? yn(walk.coverage) : null],
+    ['Produce Knowledge & Care / Handling', walk.sop !== undefined ? yn(walk.sop) : null],
+    ['FIFO Rotation Practiced', walk.rotation !== undefined ? yn(walk.rotation) : null],
+  ].filter(r => r[1] !== null);
+  if (teamRows.length || walk.teamNotes) {
+    sectionHeader('Team & Operations', teamRows.length * 9 + 6);
+    teamRows.forEach(r => row(r[0], r[1]));
+    if (walk.teamNotes) { spacer(2); notesBlock('Team Notes / Coaching', walk.teamNotes); }
+    spacer(4);
+  }
  
-  // Equipment
+  // ── 7. EQUIPMENT CONDITIONS ──
+  const eqPhotoKeys = ['floral-crates','shelving','jsi','euro','misc'];
+  const eqLabels = {
+    'floral-crates': 'Floral Crates',
+    'shelving': 'Perimeter Shelving',
+    'jsi': 'JSI Bins',
+    'euro': 'Produce European Tables',
+    'misc': 'Miscellaneous'
+  };
   const pdfEqItems = [
-    {label: 'Floral Crates', status: walk.eqFloralCrates, notes: walk.eqFloralCratesNotes},
-    {label: 'Perimeter Shelving', status: walk.eqShelving, notes: walk.eqShelvingNotes},
-    {label: 'JSI Bins', status: walk.eqJsi, notes: walk.eqJsiNotes},
-    {label: 'European Tables', status: walk.eqEuro, notes: walk.eqEuroNotes},
-    {label: 'Miscellaneous', status: walk.eqMisc, notes: walk.eqMiscNotes},
-  ].filter(i => i.status || i.notes);
+    {key:'floral-crates', label:'Floral Crates', status: walk.eqFloralCrates, notes: walk.eqFloralCratesNotes},
+    {key:'shelving', label:'Perimeter Shelving', status: walk.eqShelving, notes: walk.eqShelvingNotes},
+    {key:'jsi', label:'JSI Bins', status: walk.eqJsi, notes: walk.eqJsiNotes},
+    {key:'euro', label:'Produce European Tables', status: walk.eqEuro, notes: walk.eqEuroNotes},
+    {key:'misc', label:'Miscellaneous', status: walk.eqMisc, notes: walk.eqMiscNotes},
+  ].filter(i => i.status || i.notes || (walk.eqPhotos && walk.eqPhotos[i.key]));
   if (pdfEqItems.length) {
-    sectionHeader('Equipment Conditions');
+    sectionHeader('Equipment Conditions', 20);
     pdfEqItems.forEach(item => {
-      row(item.label, item.status || '—');
-      if (item.notes) { checkPage(6); doc.setFont('helvetica','normal'); doc.setFontSize(8); setColor('#3d5c4a'); const nl = doc.splitTextToSize(item.notes, col - 4); doc.text(nl, margin + 6, y); y += nl.length * 4.5 + 3; }
+      const statusClean = eqStatus(item.status);
+      if (statusClean) row(item.label, statusClean);
+      if (item.notes) notesBlock(item.label + ' Notes', item.notes);
+      // Equipment photo
+      if (walk.eqPhotos && walk.eqPhotos[item.key]) {
+        const imgH = 52;
+        checkPage(imgH + 10);
+        doc.setFont('helvetica','bold'); doc.setFontSize(7.5); setColor('#2e7a50');
+        doc.text(item.label + ' — Photo', margin + 4, y + 5);
+        y += 8;
+        try {
+          doc.addImage(walk.eqPhotos[item.key], 'JPEG', margin + 4, y, 80, imgH, '', 'MEDIUM');
+        } catch(e) {}
+        y += imgH + 6;
+      }
     });
-    // embed eq photos
-    const eqPhotoKeys = ['floral-crates','shelving','jsi','euro','misc'];
-    const eqLabels = {'floral-crates':'Floral Crates','shelving':'Shelving','jsi':'JSI Bins','euro':'European Tables','misc':'Misc'};
-    if (walk.eqPhotos) {
-      eqPhotoKeys.forEach(k => {
-        if (walk.eqPhotos[k]) {
-          checkPage(52);
-          doc.setFont('helvetica','bold'); doc.setFontSize(8); setColor('#3d5c4a');
-          doc.text(eqLabels[k], margin + 2, y); y += 5;
-          try { doc.addImage(walk.eqPhotos[k], 'JPEG', margin + 2, y, 60, 45, '', 'MEDIUM'); } catch(e) {}
-          y += 48;
-        }
-      });
-    }
+    spacer(4);
   }
  
-  // General walk notes
-  if (walk.walkNotes) {
-    sectionHeader('Walk Notes');
-    const wl = doc.splitTextToSize(walk.walkNotes, col);
-    checkPage(wl.length * 5 + 6);
-    doc.setFont('helvetica','normal'); doc.setFontSize(9); setColor('#1a3a2a');
-    doc.text(wl, margin + 2, y); y += wl.length * 5 + 6;
+  // ── 8. WALK NOTES ──
+  if (walk.walkNotes && walk.walkNotes.trim()) {
+    sectionHeader('Walk Notes', 16);
+    notesBlock('General Observations', walk.walkNotes);
+    spacer(4);
   }
  
-  // Photos — embed up to 6
-  // Equipment card
-  const eqItems = [
-    {label: 'Floral Crates', status: walk.eqFloralCrates, notes: walk.eqFloralCratesNotes, photo: walk.eqPhotos && walk.eqPhotos['floral-crates']},
-    {label: 'Perimeter Shelving', status: walk.eqShelving, notes: walk.eqShelvingNotes, photo: walk.eqPhotos && walk.eqPhotos['shelving']},
-    {label: 'JSI Bins', status: walk.eqJsi, notes: walk.eqJsiNotes, photo: walk.eqPhotos && walk.eqPhotos['jsi']},
-    {label: 'European Tables', status: walk.eqEuro, notes: walk.eqEuroNotes, photo: walk.eqPhotos && walk.eqPhotos['euro']},
-    {label: 'Miscellaneous', status: walk.eqMisc, notes: walk.eqMiscNotes, photo: walk.eqPhotos && walk.eqPhotos['misc']},
-  ].filter(i => i.status || i.notes || i.photo);
-  if (eqItems.length) {
-    html += `<div class="detail-card"><div class="detail-card-title">Equipment Conditions</div>` +
-      eqItems.map(item => {
-        const s = item.status || '';
-        const badge = s.startsWith('✅') ? `<span class="rating-badge rb-green">${s}</span>` :
-                      s.startsWith('⚠️') ? `<span class="rating-badge rb-amber">${s}</span>` :
-                      s.startsWith('🔴') ? `<span class="rating-badge rb-red">${s}</span>` : '';
-        return `<div style="padding:12px 18px;border-bottom:1px solid var(--border)">
-          <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;flex-wrap:wrap">
-            <div style="font-weight:600;font-size:14px;color:var(--text-primary)">${item.label}</div>
-            ${badge}
-          </div>
-          ${item.notes ? `<p style="font-size:13px;color:var(--text-secondary);margin-top:4px;line-height:1.5">${item.notes}</p>` : ''}
-          ${item.photo ? `<img src="${item.photo}" style="width:100%;max-width:200px;border-radius:8px;margin-top:8px;object-fit:cover">` : ''}
-        </div>`;
-      }).join('') + `</div>`;
-  }
- 
+  // ── 9. PHOTOS ──
   if (walk.photos && walk.photos.length) {
-    sectionHeader(`Photos (${walk.photos.length})`);
-    if (walk.photoNotes) {
-      const pl = doc.splitTextToSize(walk.photoNotes, col);
-      doc.setFont('helvetica','normal'); doc.setFontSize(8.5); setColor('#3d5c4a');
-      doc.text(pl, margin + 2, y); y += pl.length * 5 + 4;
+    sectionHeader(`Walk Photos  (${walk.photos.length})`, 20);
+    if (walk.photoNotes && walk.photoNotes.trim()) {
+      notesBlock('Photo Notes', walk.photoNotes);
+      spacer(2);
     }
-    const maxPhotos = Math.min(walk.photos.length, 6);
-    const imgW = (col - 8) / 3, imgH = imgW * 0.75;
+    // Layout: 2 photos per row, large and clear
+    const imgW = (col - 6) / 2;
+    const imgH = imgW * 0.72;
+    const maxPhotos = walk.photos.length; // no cap — show all
     for (let i = 0; i < maxPhotos; i++) {
-      const col3 = i % 3, rowI = Math.floor(i / 3);
-      if (i === 0 || (i === 3 && col3 === 0)) checkPage(imgH + 6);
-      const x = margin + col3 * (imgW + 4);
-      const yr = y + rowI * (imgH + 4);
-      try { doc.addImage(walk.photos[i], 'JPEG', x, yr, imgW, imgH, '', 'MEDIUM'); } catch(e) {}
-      if (i === maxPhotos - 1 || (i % 3 === 2)) { if (i % 3 !== 2) {} }
+      const col2 = i % 2;
+      if (col2 === 0) {
+        checkPage(imgH + 8);
+      }
+      const x = margin + col2 * (imgW + 6);
+      try {
+        doc.addImage(walk.photos[i], 'JPEG', x, y, imgW, imgH, '', 'MEDIUM');
+        // subtle border
+        setDraw('#c8ddd2');
+        doc.setLineWidth(0.3);
+        doc.rect(x, y, imgW, imgH);
+      } catch(e) {}
+      if (col2 === 1 || i === maxPhotos - 1) {
+        y += imgH + 6;
+      }
     }
-    y += Math.ceil(maxPhotos / 3) * (imgH + 4) + 6;
+    spacer(4);
   }
  
-  // Footer on each page
+  // ── FOOTER ON EVERY PAGE ──
   const pageCount = doc.internal.getNumberOfPages();
   for (let p = 1; p <= pageCount; p++) {
     doc.setPage(p);
+    // Footer bar
     setFill('#1a3a2a');
-    doc.rect(0, 274, W, 10, 'F');
-    doc.setFont('helvetica','normal'); doc.setFontSize(7.5);
+    doc.rect(0, 276, W, 10, 'F');
+    setFill('#2e7a50');
+    doc.rect(0, 275, W, 1.5, 'F');
+    doc.setFont('helvetica','normal'); doc.setFontSize(7);
     setColor('#7dd4a4');
-    doc.text('Publix Super Markets · Miami Division · Produce Department', margin, 280.5);
-    doc.text(`Page ${p} of ${pageCount}`, W - margin, 280.5, { align: 'right' });
+    doc.text('Publix Super Markets  ·  Miami Division  ·  Produce Department', margin, 282);
+    doc.text(`Page ${p} of ${pageCount}`, W - margin, 282, { align: 'right' });
   }
  
-  // Generate filename and share
+  // ── GENERATE & SHARE ──
   const fname = `StoreWalk_${walk.storeNum}_${walk.date}.pdf`;
   const pdfBlob = doc.output('blob');
   const pdfUrl = URL.createObjectURL(pdfBlob);
  
-  // Use Web Share API if available (iOS 15+), else open PDF
   if (navigator.share && navigator.canShare) {
     const file = new File([pdfBlob], fname, { type: 'application/pdf' });
     if (navigator.canShare({ files: [file] })) {
-      navigator.share({ title: `Store Walk #${walk.storeNum}`, files: [file] })
+      navigator.share({ title: `Store Walk #${walk.storeNum}  ${walk.storeName || ''}`, text: `${formatDate(walk.date)}  ·  Score: ${walk.score || '—'}`, files: [file] })
         .catch(() => window.open(pdfUrl, '_blank'));
       return;
     }
   }
-  // Fallback: open in new tab / trigger download
   const a = document.createElement('a');
   a.href = pdfUrl; a.download = fname; a.click();
 }
