@@ -1,0 +1,2125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Store Walk">
+<meta name="theme-color" content="#1a3a2a">
+<title>Produce Store Walk</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --green-950: #0d2118;
+    --green-900: #1a3a2a;
+    --green-800: #1f4d35;
+    --green-700: #266040;
+    --green-600: #2e7a50;
+    --green-500: #3a9862;
+    --green-400: #4db87a;
+    --green-300: #7dd4a4;
+    --green-200: #b3e8cc;
+    --green-100: #e0f5eb;
+    --green-50: #f2fbf6;
+    --amber-600: #b56e0a;
+    --amber-400: #e8950d;
+    --amber-100: #fef0d3;
+    --red-500: #c0392b;
+    --red-100: #fdecea;
+    --blue-500: #1a6fa8;
+    --blue-100: #e8f3fb;
+    --gold: #c9a227;
+    --text-primary: #0d2118;
+    --text-secondary: #3d5c4a;
+    --text-muted: #7a9988;
+    --surface: #ffffff;
+    --surface-2: #f5faf7;
+    --border: #d4e8dc;
+    --border-strong: #a8ccb8;
+    --radius-sm: 6px;
+    --radius-md: 10px;
+    --radius-lg: 16px;
+    --radius-xl: 24px;
+    --shadow-sm: 0 1px 3px rgba(13,33,24,0.08), 0 1px 2px rgba(13,33,24,0.04);
+    --shadow-md: 0 4px 12px rgba(13,33,24,0.10), 0 2px 4px rgba(13,33,24,0.06);
+    --shadow-lg: 0 8px 24px rgba(13,33,24,0.12), 0 4px 8px rgba(13,33,24,0.08);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+  body {
+    font-family: 'DM Sans', -apple-system, sans-serif;
+    background: var(--green-950);
+    color: var(--text-primary);
+    min-height: 100vh;
+    min-height: -webkit-fill-available;
+    overflow-x: hidden;
+  }
+
+  /* ── APP SHELL ── */
+  #app { display: flex; flex-direction: column; min-height: 100vh; min-height: -webkit-fill-available; }
+
+  /* ── VIEWS ── */
+  .view { display: none; flex-direction: column; min-height: 100vh; min-height: -webkit-fill-available; }
+  .view.active { display: flex; }
+
+  /* ── HOME VIEW ── */
+  #view-home {
+    background: linear-gradient(160deg, var(--green-950) 0%, var(--green-900) 45%, var(--green-800) 100%);
+    padding: env(safe-area-inset-top, 20px) 0 calc(env(safe-area-inset-bottom,0px) + 20px);
+  }
+
+  .home-header {
+    padding: 32px 24px 20px;
+    text-align: center;
+  }
+
+  .home-badge {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.15);
+    color: var(--green-300);
+    font-size: 11px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase;
+    padding: 5px 12px; border-radius: 100px; margin-bottom: 16px;
+  }
+
+  .home-badge::before { content: ''; width: 6px; height: 6px; background: var(--green-400); border-radius: 50%; }
+
+  .home-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: 38px; line-height: 1.1;
+    color: #ffffff; margin-bottom: 8px;
+  }
+
+  .home-title span { color: var(--green-400); font-style: italic; }
+
+  .home-sub {
+    font-size: 14px; color: rgba(255,255,255,0.5); font-weight: 300;
+  }
+
+  .home-stats {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 12px; margin: 20px 24px;
+  }
+
+  .stat-card {
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: var(--radius-lg); padding: 16px;
+  }
+
+  .stat-num { font-size: 28px; font-weight: 600; color: #fff; line-height: 1; }
+  .stat-lbl { font-size: 12px; color: rgba(255,255,255,0.45); margin-top: 4px; }
+
+  .home-cta {
+    margin: 8px 24px 20px;
+    background: var(--green-500);
+    color: #fff; border: none; border-radius: var(--radius-lg);
+    width: calc(100% - 48px); padding: 18px;
+    font-family: 'DM Sans', sans-serif; font-size: 16px; font-weight: 600;
+    display: flex; align-items: center; justify-content: center; gap: 10px;
+    cursor: pointer; box-shadow: 0 4px 20px rgba(58,152,98,0.4);
+    transition: transform 0.15s, box-shadow 0.15s;
+  }
+
+  .home-cta:active { transform: scale(0.97); box-shadow: 0 2px 10px rgba(58,152,98,0.3); }
+
+  .home-cta svg { width: 22px; height: 22px; }
+
+  .walks-section { padding: 0 24px; flex: 1; }
+
+  .section-header {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 14px;
+  }
+
+  .section-title { font-size: 13px; font-weight: 500; color: rgba(255,255,255,0.4); letter-spacing: 0.06em; text-transform: uppercase; }
+
+  .walk-card {
+    background: rgba(255,255,255,0.07);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: var(--radius-lg); padding: 16px 18px;
+    margin-bottom: 10px; cursor: pointer;
+    display: flex; align-items: center; gap: 14px;
+    transition: background 0.15s;
+  }
+
+  .walk-card:active { background: rgba(255,255,255,0.12); }
+
+  .walk-card-icon {
+    width: 42px; height: 42px; border-radius: var(--radius-md);
+    background: rgba(77,184,122,0.2); display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .walk-card-icon svg { width: 20px; height: 20px; color: var(--green-400); }
+
+  .walk-card-body { flex: 1; min-width: 0; }
+  .walk-card-store { font-size: 15px; font-weight: 600; color: #fff; }
+  .walk-card-meta { font-size: 12px; color: rgba(255,255,255,0.4); margin-top: 2px; }
+
+  .walk-card-score {
+    font-size: 20px; font-weight: 700; flex-shrink: 0;
+    color: var(--green-400);
+  }
+
+  .walk-card-score.score-warn { color: var(--amber-400); }
+  .walk-card-score.score-bad { color: #e87373; }
+
+  .empty-state {
+    text-align: center; padding: 40px 20px;
+    color: rgba(255,255,255,0.3); font-size: 14px;
+  }
+
+  .empty-icon { font-size: 48px; margin-bottom: 12px; opacity: 0.4; }
+
+  /* ── FORM VIEW ── */
+  #view-form {
+    background: var(--surface-2);
+    padding-top: env(safe-area-inset-top, 0px);
+  }
+
+  .form-nav {
+    background: var(--green-900);
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 14px 20px;
+    position: sticky; top: 0; z-index: 100;
+  }
+
+  .nav-btn {
+    background: rgba(255,255,255,0.1); border: none;
+    color: #fff; border-radius: var(--radius-md);
+    padding: 8px 14px; font-family: 'DM Sans', sans-serif;
+    font-size: 14px; font-weight: 500; cursor: pointer;
+    transition: background 0.15s;
+  }
+
+  .nav-btn:active { background: rgba(255,255,255,0.18); }
+  .nav-btn.primary { background: var(--green-500); }
+
+  .form-nav-title { font-family: 'DM Serif Display', serif; font-size: 18px; color: #fff; }
+
+  /* Progress bar */
+  .progress-bar {
+    height: 3px; background: rgba(255,255,255,0.1);
+    position: sticky; top: 53px; z-index: 99;
+  }
+
+  .progress-fill {
+    height: 100%; background: var(--green-400);
+    transition: width 0.4s cubic-bezier(0.4,0,0.2,1);
+  }
+
+  /* Section tabs */
+  .section-tabs {
+    display: flex; overflow-x: auto; gap: 6px;
+    padding: 12px 16px; background: var(--green-900);
+    scroll-snap-type: x mandatory;
+    -ms-overflow-style: none; scrollbar-width: none;
+    position: sticky; top: 56px; z-index: 98;
+  }
+
+  .section-tabs::-webkit-scrollbar { display: none; }
+
+  .section-tab {
+    flex-shrink: 0; padding: 7px 14px;
+    border-radius: 100px;
+    background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.12);
+    color: rgba(255,255,255,0.5); font-size: 13px; font-weight: 500;
+    cursor: pointer; white-space: nowrap;
+    transition: all 0.2s; scroll-snap-align: start;
+  }
+
+  .section-tab.active {
+    background: var(--green-500); border-color: var(--green-500);
+    color: #fff;
+  }
+
+  /* Form content */
+  .form-body { flex: 1; overflow-y: auto; padding-bottom: calc(env(safe-area-inset-bottom,0px) + 100px); }
+
+  .form-section { display: none; }
+  .form-section.active { display: block; }
+
+  .form-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-xl);
+    margin: 14px 16px;
+    overflow: hidden;
+    box-shadow: var(--shadow-sm);
+  }
+
+  .form-card-header {
+    padding: 16px 18px 12px;
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; gap: 10px;
+  }
+
+  .section-icon {
+    width: 34px; height: 34px; border-radius: var(--radius-md);
+    background: var(--green-100); display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .section-icon svg { width: 18px; height: 18px; color: var(--green-700); }
+
+  .form-card-title { font-family: 'DM Serif Display', serif; font-size: 17px; color: var(--text-primary); }
+  .form-card-sub { font-size: 12px; color: var(--text-muted); margin-top: 1px; }
+
+  /* Field rows */
+  .field-row {
+    padding: 14px 18px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .field-row:last-child { border-bottom: none; }
+
+  .field-label {
+    font-size: 12px; font-weight: 600; color: var(--text-secondary);
+    text-transform: uppercase; letter-spacing: 0.05em;
+    margin-bottom: 6px; display: block;
+  }
+
+  .field-input {
+    width: 100%; border: 1.5px solid var(--border);
+    border-radius: var(--radius-md); padding: 10px 13px;
+    font-family: 'DM Sans', sans-serif; font-size: 15px; color: var(--text-primary);
+    background: var(--surface-2); outline: none;
+    transition: border-color 0.2s;
+    -webkit-appearance: none;
+  }
+
+  .field-input:focus { border-color: var(--green-500); background: #fff; }
+
+  textarea.field-input { resize: none; min-height: 80px; line-height: 1.5; }
+
+  /* Rating row */
+  .rating-row {
+    display: flex; gap: 6px; margin-top: 6px;
+  }
+
+  .rating-btn {
+    flex: 1; padding: 10px 4px; border-radius: var(--radius-md);
+    border: 1.5px solid var(--border); background: var(--surface-2);
+    font-size: 13px; font-weight: 600; cursor: pointer;
+    transition: all 0.15s; color: var(--text-muted); text-align: center;
+  }
+
+  .rating-btn[data-v="1"].sel, .rating-btn[data-v="2"].sel { background: var(--red-100); border-color: var(--red-500); color: var(--red-500); }
+  .rating-btn[data-v="3"].sel { background: var(--amber-100); border-color: var(--amber-600); color: var(--amber-600); }
+  .rating-btn[data-v="4"].sel, .rating-btn[data-v="5"].sel { background: var(--green-100); border-color: var(--green-600); color: var(--green-700); }
+
+  /* Toggle switch */
+  .toggle-row {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 14px 18px; border-bottom: 1px solid var(--border);
+  }
+
+  .toggle-row:last-child { border-bottom: none; }
+  .toggle-label { font-size: 14px; color: var(--text-primary); font-weight: 500; }
+  .toggle-sub { font-size: 12px; color: var(--text-muted); }
+
+  .toggle {
+    position: relative; width: 50px; height: 28px; flex-shrink: 0;
+  }
+
+  .toggle input { opacity: 0; width: 0; height: 0; position: absolute; }
+
+  .toggle-track {
+    position: absolute; inset: 0; border-radius: 100px;
+    background: var(--border-strong); cursor: pointer; transition: background 0.25s;
+  }
+
+  .toggle input:checked + .toggle-track { background: var(--green-500); }
+
+  .toggle-thumb {
+    position: absolute; top: 3px; left: 3px;
+    width: 22px; height: 22px; border-radius: 50%;
+    background: #fff; box-shadow: var(--shadow-sm);
+    transition: transform 0.25s; pointer-events: none;
+  }
+
+  .toggle input:checked ~ .toggle-thumb { transform: translateX(22px); }
+
+  /* Photo upload */
+  .photo-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+    padding: 14px 18px;
+  }
+
+  .photo-thumb {
+    aspect-ratio: 1; border-radius: var(--radius-md); overflow: hidden;
+    position: relative; cursor: pointer;
+  }
+
+  .photo-thumb img { width: 100%; height: 100%; object-fit: cover; }
+
+  .photo-remove {
+    position: absolute; top: 4px; right: 4px;
+    width: 22px; height: 22px; border-radius: 50%;
+    background: rgba(0,0,0,0.6); border: none; cursor: pointer;
+    display: flex; align-items: center; justify-content: center; color: #fff;
+    font-size: 14px; line-height: 1;
+  }
+
+  .photo-add {
+    aspect-ratio: 1; border-radius: var(--radius-md);
+    border: 2px dashed var(--border-strong); background: var(--surface-2);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    cursor: pointer; color: var(--text-muted); font-size: 11px; gap: 4px;
+    transition: border-color 0.2s, background 0.2s;
+  }
+
+  .photo-add:active { background: var(--green-100); border-color: var(--green-500); }
+  .photo-add svg { width: 22px; height: 22px; }
+
+  /* Checklist */
+  .check-item {
+    display: flex; align-items: flex-start; gap: 12px;
+    padding: 13px 18px; border-bottom: 1px solid var(--border);
+    cursor: pointer;
+  }
+
+  .check-item:last-child { border-bottom: none; }
+
+  .check-box {
+    width: 22px; height: 22px; border-radius: 6px;
+    border: 2px solid var(--border-strong); background: var(--surface-2);
+    flex-shrink: 0; display: flex; align-items: center; justify-content: center;
+    transition: all 0.15s; margin-top: 1px;
+  }
+
+  .check-item.checked .check-box {
+    background: var(--green-500); border-color: var(--green-500);
+  }
+
+  .check-tick { display: none; }
+  .check-item.checked .check-tick { display: block; }
+
+  .check-text { font-size: 14px; color: var(--text-primary); line-height: 1.4; }
+  .check-item.checked .check-text { color: var(--text-muted); text-decoration: line-through; }
+
+  /* Score summary */
+  .score-banner {
+    margin: 14px 16px;
+    background: var(--green-900);
+    border-radius: var(--radius-xl);
+    padding: 20px;
+    display: flex; align-items: center; gap: 16px;
+  }
+
+  .score-circle {
+    width: 70px; height: 70px; border-radius: 50%;
+    background: rgba(77,184,122,0.2);
+    border: 3px solid var(--green-400);
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .score-num { font-size: 28px; font-weight: 700; color: var(--green-400); }
+  .score-max { font-size: 14px; color: rgba(255,255,255,0.4); }
+  .score-label { font-size: 20px; font-family: 'DM Serif Display', serif; color: #fff; }
+  .score-sub { font-size: 13px; color: rgba(255,255,255,0.5); margin-top: 2px; }
+
+  /* Bottom action bar */
+  .form-actions {
+    position: fixed; bottom: 0; left: 0; right: 0;
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    padding: 12px 16px calc(env(safe-area-inset-bottom,0px) + 12px);
+    display: flex; gap: 10px; z-index: 200;
+  }
+
+  .action-btn {
+    flex: 1; padding: 14px; border-radius: var(--radius-lg);
+    font-family: 'DM Sans', sans-serif; font-size: 15px; font-weight: 600;
+    border: none; cursor: pointer; transition: all 0.15s;
+  }
+
+  .action-btn:active { transform: scale(0.97); }
+  .action-btn.secondary { background: var(--surface-2); color: var(--text-secondary); border: 1.5px solid var(--border); }
+  .action-btn.primary { background: var(--green-600); color: #fff; box-shadow: 0 4px 14px rgba(30,100,60,0.3); }
+
+  /* ── DETAIL VIEW ── */
+  #view-detail {
+    background: var(--surface-2);
+    padding-top: env(safe-area-inset-top, 0px);
+  }
+
+  .detail-hero {
+    background: var(--green-900);
+    padding: 16px 20px 24px;
+  }
+
+  .detail-nav {
+    display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;
+  }
+
+  .icon-btn {
+    width: 38px; height: 38px; border-radius: var(--radius-md);
+    background: rgba(255,255,255,0.1); border: none; cursor: pointer;
+    display: flex; align-items: center; justify-content: center; color: #fff;
+  }
+
+  .detail-store { font-family: 'DM Serif Display', serif; font-size: 26px; color: #fff; }
+  .detail-date { font-size: 13px; color: rgba(255,255,255,0.5); margin-top: 2px; }
+
+  .detail-score-row {
+    display: flex; align-items: center; gap: 8px; margin-top: 12px;
+  }
+
+  .detail-score {
+    font-size: 42px; font-weight: 700; color: var(--green-400);
+    font-family: 'DM Serif Display', serif;
+  }
+
+  .detail-score-info { }
+  .detail-grade { font-size: 18px; font-weight: 600; color: #fff; }
+  .detail-grade-sub { font-size: 12px; color: rgba(255,255,255,0.45); }
+
+  .detail-body { overflow-y: auto; padding-bottom: calc(env(safe-area-inset-bottom,0px) + 100px); }
+
+  .detail-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius-xl); margin: 14px 16px;
+    overflow: hidden; box-shadow: var(--shadow-sm);
+  }
+
+  .detail-card-title {
+    padding: 14px 18px; border-bottom: 1px solid var(--border);
+    font-weight: 600; font-size: 14px; color: var(--text-secondary);
+    text-transform: uppercase; letter-spacing: 0.05em;
+    display: flex; align-items: center; gap: 8px;
+  }
+
+  .detail-card-title svg { width: 16px; height: 16px; }
+
+  .detail-row {
+    display: flex; justify-content: space-between; align-items: flex-start;
+    padding: 12px 18px; border-bottom: 1px solid var(--border);
+  }
+
+  .detail-row:last-child { border-bottom: none; }
+
+  .detail-row-label { font-size: 13px; color: var(--text-muted); margin-bottom: 2px; }
+  .detail-row-val { font-size: 15px; color: var(--text-primary); font-weight: 500; text-align: right; max-width: 60%; }
+
+  .rating-badge {
+    display: inline-block; padding: 4px 12px; border-radius: 100px;
+    font-size: 13px; font-weight: 600;
+  }
+
+  .rb-green { background: var(--green-100); color: var(--green-700); }
+  .rb-amber { background: var(--amber-100); color: var(--amber-600); }
+  .rb-red { background: var(--red-100); color: var(--red-500); }
+
+  .photo-strip { display: flex; gap: 8px; padding: 14px 18px; overflow-x: auto; }
+  .photo-strip img { width: 90px; height: 90px; object-fit: cover; border-radius: var(--radius-md); flex-shrink: 0; }
+
+  .share-bar {
+    position: fixed; bottom: 0; left: 0; right: 0;
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    padding: 12px 16px calc(env(safe-area-inset-bottom,0px) + 12px);
+    display: flex; gap: 10px; z-index: 200;
+  }
+
+  .share-btn {
+    flex: 1; padding: 14px; border-radius: var(--radius-lg);
+    font-family: 'DM Sans', sans-serif; font-size: 15px; font-weight: 600;
+    border: none; cursor: pointer; transition: all 0.15s;
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+  }
+
+  .share-btn:active { transform: scale(0.97); }
+  .share-btn.pdf { background: var(--green-600); color: #fff; box-shadow: 0 4px 14px rgba(30,100,60,0.3); }
+  .share-btn.del { background: var(--surface-2); color: var(--red-500); border: 1.5px solid var(--border); }
+
+  /* ── UTILITY ── */
+  .hidden { display: none !important; }
+
+  input[type="date"]::-webkit-calendar-picker-indicator { opacity: 0.5; }
+
+  select.field-input { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24'%3E%3Cpath fill='%237a9988' d='M7 10l5 5 5-5z'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 12px center; padding-right: 36px; }
+
+  @media (min-width: 600px) {
+    .home-stats { grid-template-columns: repeat(4, 1fr); }
+    .form-card { margin: 14px 24px; }
+    .detail-card { margin: 14px 24px; }
+  }
+</style>
+</head>
+<body>
+<div id="app">
+
+<!-- ══════════════════════ HOME VIEW ══════════════════════ -->
+<div id="view-home" class="view active">
+  <div class="home-header">
+    <div class="home-badge">Miami Division · Produce</div>
+    <h1 class="home-title">Store Walk<br><span>Intelligence</span></h1>
+    <p class="home-sub">Capture · Score · Share</p>
+  </div>
+
+  <div class="home-stats">
+    <div class="stat-card">
+      <div class="stat-num" id="stat-total">0</div>
+      <div class="stat-lbl">Total Walks</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num" id="stat-this-week">0</div>
+      <div class="stat-lbl">This Week</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num" id="stat-avg">—</div>
+      <div class="stat-lbl">Avg Score</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num" id="stat-stores">0</div>
+      <div class="stat-lbl">Stores Visited</div>
+    </div>
+  </div>
+
+  <button class="home-cta" onclick="startNewWalk()">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/>
+    </svg>
+    Start New Store Walk
+  </button>
+
+  <div class="walks-section">
+    <div class="section-header">
+      <span class="section-title">Recent Walks</span>
+    </div>
+    <div id="walks-list">
+      <div class="empty-state">
+        <div class="empty-icon">🥦</div>
+        <p>No walks captured yet.<br>Tap above to start your first.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════ FORM VIEW ══════════════════════ -->
+<div id="view-form" class="view">
+  <div class="form-nav">
+    <button class="nav-btn" onclick="confirmCancel()">Cancel</button>
+    <span class="form-nav-title">New Walk</span>
+    <button class="nav-btn primary" onclick="saveWalk()">Save</button>
+  </div>
+  <div class="progress-bar"><div class="progress-fill" id="form-progress" style="width:14%"></div></div>
+
+  <div class="section-tabs" id="section-tabs">
+    <button class="section-tab active" onclick="goSection(0)">Info</button>
+    <button class="section-tab" onclick="goSection(1)">Department</button>
+    <button class="section-tab" onclick="goSection(2)">Quality</button>
+    <button class="section-tab" onclick="goSection(3)">Shrink</button>
+    <button class="section-tab" onclick="goSection(4)">Conditions</button>
+    <button class="section-tab" onclick="goSection(5)">Team</button>
+    <button class="section-tab" onclick="goSection(6)">Equipment</button>
+    <button class="section-tab" onclick="goSection(7)">Photos</button>
+    <button class="section-tab" onclick="goSection(8)">Summary</button>
+  </div>
+
+  <div class="form-body" id="form-body">
+
+    <!-- SECTION 0: STORE INFO -->
+    <div class="form-section active" id="sec-0">
+      <div class="form-card">
+        <div class="form-card-header">
+          <div class="section-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+          </div>
+          <div>
+            <div class="form-card-title">Store Information</div>
+            <div class="form-card-sub">Basic visit details</div>
+          </div>
+        </div>
+        <div class="field-row">
+          <label class="field-label">Store Number</label>
+          <input class="field-input" id="f-store-num" type="text" placeholder="e.g. 1805" inputmode="numeric">
+        </div>
+        <div class="field-row">
+          <label class="field-label">Store Name / Location</label>
+          <input class="field-input" id="f-store-name" type="text" placeholder="e.g. Coral Springs - Sample Rd">
+        </div>
+        <div class="field-row">
+          <label class="field-label">District</label>
+          <select class="field-input" id="f-district">
+            <option value="">Select district...</option>
+            <option>District 1</option><option>District 2</option><option>District 3</option>
+            <option>District 4</option><option>District 5</option><option>District 6</option>
+          </select>
+        </div>
+        <div class="field-row">
+          <label class="field-label">Walk Date</label>
+          <input class="field-input" id="f-date" type="date">
+        </div>
+        <div class="field-row">
+          <label class="field-label">Walk Time</label>
+          <input class="field-input" id="f-time" type="time">
+        </div>
+        <div class="field-row">
+          <label class="field-label">RC / Visitor Name</label>
+          <input class="field-input" id="f-rc" type="text" placeholder="Your name">
+        </div>
+        <div class="field-row">
+          <label class="field-label">Produce Manager Present</label>
+          <input class="field-input" id="f-pm" type="text" placeholder="Name (or leave blank)">
+        </div>
+        <div class="field-row">
+          <label class="field-label">Visit Purpose</label>
+          <select class="field-input" id="f-purpose">
+            <option value="">Select purpose...</option>
+            <option>Routine RC Walk</option>
+            <option>Routine RIS Walk</option>
+            <option>Contender Walk</option>
+            <option>Detailed Walk</option>
+            <option>30 Day Validation Walk</option>
+            <option>60 Day Validation Walk</option>
+            <option>90 Day Validation Walk</option>
+            <option>RIS Onboarding Visit</option>
+            <option>Shrink Review</option>
+            <option>Reset / Planogram</option>
+            <option>District Review</option>
+            <option>Follow-Up Visit</option>
+            <option>Holiday / Event Prep</option>
+          </select>
+        </div>
+        <div class="field-row">
+          <label class="field-label">Overall Walk Notes</label>
+          <textarea class="field-input" id="f-walk-notes" placeholder="General observations, first impressions, anything notable upon arrival..."></textarea>
+        </div>
+      </div>
+    </div>
+
+    <!-- SECTION 1: DEPARTMENT OVERVIEW -->
+    <div class="form-section" id="sec-1">
+      <div class="form-card">
+        <div class="form-card-header">
+          <div class="section-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 00-1-1.73l-7-4a2 2 0 00-2 0l-7 4A2 2 0 003 8v8a2 2 0 001 1.73l7 4a2 2 0 002 0l7-4A2 2 0 0021 16z"/></svg>
+          </div>
+          <div>
+            <div class="form-card-title">Department Overview</div>
+            <div class="form-card-sub">Presentation & standards</div>
+          </div>
+        </div>
+        <div class="field-row">
+          <label class="field-label">Department Cleanliness</label>
+          <div class="rating-row">
+            <button class="rating-btn" data-field="f-cleanliness" data-v="1" onclick="setRating(this)">1</button>
+            <button class="rating-btn" data-field="f-cleanliness" data-v="2" onclick="setRating(this)">2</button>
+            <button class="rating-btn" data-field="f-cleanliness" data-v="3" onclick="setRating(this)">3</button>
+            <button class="rating-btn" data-field="f-cleanliness" data-v="4" onclick="setRating(this)">4</button>
+            <button class="rating-btn" data-field="f-cleanliness" data-v="5" onclick="setRating(this)">5</button>
+          </div>
+          <input type="hidden" id="f-cleanliness" value="">
+        </div>
+        <div class="field-row">
+          <label class="field-label">Signage & Pricing Compliance</label>
+          <div class="rating-row">
+            <button class="rating-btn" data-field="f-signage" data-v="1" onclick="setRating(this)">1</button>
+            <button class="rating-btn" data-field="f-signage" data-v="2" onclick="setRating(this)">2</button>
+            <button class="rating-btn" data-field="f-signage" data-v="3" onclick="setRating(this)">3</button>
+            <button class="rating-btn" data-field="f-signage" data-v="4" onclick="setRating(this)">4</button>
+            <button class="rating-btn" data-field="f-signage" data-v="5" onclick="setRating(this)">5</button>
+          </div>
+          <input type="hidden" id="f-signage" value="">
+        </div>
+        <div class="field-row">
+          <label class="field-label">Case & Display Fullness</label>
+          <div class="rating-row">
+            <button class="rating-btn" data-field="f-fullness" data-v="1" onclick="setRating(this)">1</button>
+            <button class="rating-btn" data-field="f-fullness" data-v="2" onclick="setRating(this)">2</button>
+            <button class="rating-btn" data-field="f-fullness" data-v="3" onclick="setRating(this)">3</button>
+            <button class="rating-btn" data-field="f-fullness" data-v="4" onclick="setRating(this)">4</button>
+            <button class="rating-btn" data-field="f-fullness" data-v="5" onclick="setRating(this)">5</button>
+          </div>
+          <input type="hidden" id="f-fullness" value="">
+        </div>
+        <div class="field-row">
+          <label class="field-label">Planogram / Reset Compliance</label>
+          <div class="rating-row">
+            <button class="rating-btn" data-field="f-planogram" data-v="1" onclick="setRating(this)">1</button>
+            <button class="rating-btn" data-field="f-planogram" data-v="2" onclick="setRating(this)">2</button>
+            <button class="rating-btn" data-field="f-planogram" data-v="3" onclick="setRating(this)">3</button>
+            <button class="rating-btn" data-field="f-planogram" data-v="4" onclick="setRating(this)">4</button>
+            <button class="rating-btn" data-field="f-planogram" data-v="5" onclick="setRating(this)">5</button>
+          </div>
+          <input type="hidden" id="f-planogram" value="">
+        </div>
+        <div class="field-row">
+          <label class="field-label">Promotional Display Execution</label>
+          <div class="rating-row">
+            <button class="rating-btn" data-field="f-promo" data-v="1" onclick="setRating(this)">1</button>
+            <button class="rating-btn" data-field="f-promo" data-v="2" onclick="setRating(this)">2</button>
+            <button class="rating-btn" data-field="f-promo" data-v="3" onclick="setRating(this)">3</button>
+            <button class="rating-btn" data-field="f-promo" data-v="4" onclick="setRating(this)">4</button>
+            <button class="rating-btn" data-field="f-promo" data-v="5" onclick="setRating(this)">5</button>
+          </div>
+          <input type="hidden" id="f-promo" value="">
+        </div>
+        <div class="field-row">
+          <label class="field-label">Department Notes</label>
+          <textarea class="field-input" id="f-dept-notes" placeholder="Display wins, gaps, specific case issues, signage mismatches..."></textarea>
+        </div>
+      </div>
+    </div>
+
+    <!-- SECTION 2: QUALITY -->
+    <div class="form-section" id="sec-2">
+      <div class="form-card">
+        <div class="form-card-header">
+          <div class="section-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a10 10 0 100 20A10 10 0 0012 2z"/><path d="M8.56 2.75c4.37 6.03 6.02 9.42 8.03 17.72m2.54-15.38c-3.72 4.35-8.94 5.66-16.88 5.85m19.5 1.9c-3.5-.93-6.63-.82-8.94 0-2.58.92-5.01 2.86-7.44 6.32"/></svg>
+          </div>
+          <div>
+            <div class="form-card-title">Product Quality</div>
+            <div class="form-card-sub">Freshness & condition by category</div>
+          </div>
+        </div>
+        <div class="field-row">
+          <label class="field-label">Wet Rack / Service Case Quality</label>
+          <div class="rating-row">
+            <button class="rating-btn" data-field="f-wet" data-v="1" onclick="setRating(this)">1</button>
+            <button class="rating-btn" data-field="f-wet" data-v="2" onclick="setRating(this)">2</button>
+            <button class="rating-btn" data-field="f-wet" data-v="3" onclick="setRating(this)">3</button>
+            <button class="rating-btn" data-field="f-wet" data-v="4" onclick="setRating(this)">4</button>
+            <button class="rating-btn" data-field="f-wet" data-v="5" onclick="setRating(this)">5</button>
+          </div>
+          <input type="hidden" id="f-wet" value="">
+        </div>
+        <div class="field-row">
+          <label class="field-label">Berries Quality</label>
+          <div class="rating-row">
+            <button class="rating-btn" data-field="f-berries" data-v="1" onclick="setRating(this)">1</button>
+            <button class="rating-btn" data-field="f-berries" data-v="2" onclick="setRating(this)">2</button>
+            <button class="rating-btn" data-field="f-berries" data-v="3" onclick="setRating(this)">3</button>
+            <button class="rating-btn" data-field="f-berries" data-v="4" onclick="setRating(this)">4</button>
+            <button class="rating-btn" data-field="f-berries" data-v="5" onclick="setRating(this)">5</button>
+          </div>
+          <input type="hidden" id="f-berries" value="">
+        </div>
+        <div class="field-row">
+          <label class="field-label">Tropical / Specialty Fruit Quality</label>
+          <div class="rating-row">
+            <button class="rating-btn" data-field="f-tropical" data-v="1" onclick="setRating(this)">1</button>
+            <button class="rating-btn" data-field="f-tropical" data-v="2" onclick="setRating(this)">2</button>
+            <button class="rating-btn" data-field="f-tropical" data-v="3" onclick="setRating(this)">3</button>
+            <button class="rating-btn" data-field="f-tropical" data-v="4" onclick="setRating(this)">4</button>
+            <button class="rating-btn" data-field="f-tropical" data-v="5" onclick="setRating(this)">5</button>
+          </div>
+          <input type="hidden" id="f-tropical" value="">
+        </div>
+        <div class="field-row">
+          <label class="field-label">Apple / Pear Condition</label>
+          <div class="rating-row">
+            <button class="rating-btn" data-field="f-apples" data-v="1" onclick="setRating(this)">1</button>
+            <button class="rating-btn" data-field="f-apples" data-v="2" onclick="setRating(this)">2</button>
+            <button class="rating-btn" data-field="f-apples" data-v="3" onclick="setRating(this)">3</button>
+            <button class="rating-btn" data-field="f-apples" data-v="4" onclick="setRating(this)">4</button>
+            <button class="rating-btn" data-field="f-apples" data-v="5" onclick="setRating(this)">5</button>
+          </div>
+          <input type="hidden" id="f-apples" value="">
+        </div>
+        <div class="field-row">
+          <label class="field-label">Cut Fruit / Value-Added Quality</label>
+          <div class="rating-row">
+            <button class="rating-btn" data-field="f-cutfruit" data-v="1" onclick="setRating(this)">1</button>
+            <button class="rating-btn" data-field="f-cutfruit" data-v="2" onclick="setRating(this)">2</button>
+            <button class="rating-btn" data-field="f-cutfruit" data-v="3" onclick="setRating(this)">3</button>
+            <button class="rating-btn" data-field="f-cutfruit" data-v="4" onclick="setRating(this)">4</button>
+            <button class="rating-btn" data-field="f-cutfruit" data-v="5" onclick="setRating(this)">5</button>
+          </div>
+          <input type="hidden" id="f-cutfruit" value="">
+        </div>
+        <div class="field-row">
+          <label class="field-label">Organic Section Quality</label>
+          <div class="rating-row">
+            <button class="rating-btn" data-field="f-organic" data-v="1" onclick="setRating(this)">1</button>
+            <button class="rating-btn" data-field="f-organic" data-v="2" onclick="setRating(this)">2</button>
+            <button class="rating-btn" data-field="f-organic" data-v="3" onclick="setRating(this)">3</button>
+            <button class="rating-btn" data-field="f-organic" data-v="4" onclick="setRating(this)">4</button>
+            <button class="rating-btn" data-field="f-organic" data-v="5" onclick="setRating(this)">5</button>
+          </div>
+          <input type="hidden" id="f-organic" value="">
+        </div>
+        <div class="field-row">
+          <label class="field-label">Quality Notes / Specific Items</label>
+          <textarea class="field-input" id="f-quality-notes" placeholder="Note specific SKUs, varieties, or conditions observed. Include any items pulled or needing attention..."></textarea>
+        </div>
+        <div class="field-row">
+          <label class="field-label">Date Code Compliance</label>
+          <select class="field-input" id="f-dates">
+            <option value="">Select status...</option>
+            <option>✅ Fully Compliant — all codes current</option>
+            <option>⚠️ Minor Issues — 1-2 items flagged</option>
+            <option>🔴 Major Concern — multiple expired / missing</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <!-- SECTION 3: SHRINK -->
+    <div class="form-section" id="sec-3">
+      <div class="form-card">
+        <div class="form-card-header">
+          <div class="section-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+          </div>
+          <div>
+            <div class="form-card-title">Shrink & Waste</div>
+            <div class="form-card-sub">Loss prevention & recovery</div>
+          </div>
+        </div>
+        <div class="field-row">
+          <label class="field-label">Shrink Control Rating</label>
+          <div class="rating-row">
+            <button class="rating-btn" data-field="f-shrink" data-v="1" onclick="setRating(this)">1</button>
+            <button class="rating-btn" data-field="f-shrink" data-v="2" onclick="setRating(this)">2</button>
+            <button class="rating-btn" data-field="f-shrink" data-v="3" onclick="setRating(this)">3</button>
+            <button class="rating-btn" data-field="f-shrink" data-v="4" onclick="setRating(this)">4</button>
+            <button class="rating-btn" data-field="f-shrink" data-v="5" onclick="setRating(this)">5</button>
+          </div>
+          <input type="hidden" id="f-shrink" value="">
+        </div>
+
+        <div class="toggle-row">
+          <div><div class="toggle-label">Banana Box Venting</div><div class="toggle-sub">Boxes vented properly for ripening</div></div>
+          <label class="toggle"><input type="checkbox" id="f-banana-log"><span class="toggle-track"></span><span class="toggle-thumb"></span></label>
+        </div>
+        <div class="toggle-row">
+          <div><div class="toggle-label">Produce Recovery Area Clean</div><div class="toggle-sub">Trim area organized and maintained</div></div>
+          <label class="toggle"><input type="checkbox" id="f-recovery"><span class="toggle-track"></span><span class="toggle-thumb"></span></label>
+        </div>
+        <div class="toggle-row">
+          <div><div class="toggle-label">Are Reworks Being Done</div><div class="toggle-sub">Trimmed/reworked product being processed</div></div>
+          <label class="toggle"><input type="checkbox" id="f-markdown"><span class="toggle-track"></span><span class="toggle-thumb"></span></label>
+        </div>
+        <div class="toggle-row">
+          <div><div class="toggle-label">Shrink Tracking Visible</div><div class="toggle-sub">Records accessible to team</div></div>
+          <label class="toggle"><input type="checkbox" id="f-shrink-track"><span class="toggle-track"></span><span class="toggle-thumb"></span></label>
+        </div>
+        <div class="field-row">
+          <label class="field-label">Shrink Observations</label>
+          <textarea class="field-input" id="f-shrink-notes" placeholder="Specific waste issues, high-shrink items, process gaps, recovery opportunities..."></textarea>
+        </div>
+        <div class="field-row">
+          <label class="field-label">Estimated Shrink Level</label>
+          <select class="field-input" id="f-shrink-level">
+            <option value="">Select level...</option>
+            <option>Below Target — excellent control</option>
+            <option>On Target — within acceptable range</option>
+            <option>Above Target — needs attention</option>
+            <option>Significantly Above — immediate action required</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <!-- SECTION 4: TEMP / CONDITIONS -->
+    <div class="form-section" id="sec-4">
+      <div class="form-card">
+        <div class="form-card-header">
+          <div class="section-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 14.76V3.5a2.5 2.5 0 00-5 0v11.26a4.5 4.5 0 105 0z"/></svg>
+          </div>
+          <div>
+            <div class="form-card-title">Temperatures & Conditions</div>
+            <div class="form-card-sub">Equipment & compliance</div>
+          </div>
+        </div>
+        <div class="field-row">
+          <label class="field-label">Wet Rack Temp (°F)</label>
+          <input class="field-input" id="f-temp-wet" type="number" placeholder="e.g. 34" inputmode="decimal">
+        </div>
+        <div class="field-row">
+          <label class="field-label">Refrigerated Case Temp (°F)</label>
+          <input class="field-input" id="f-temp-case" type="number" placeholder="e.g. 38" inputmode="decimal">
+        </div>
+        <div class="field-row">
+          <label class="field-label">Back Room / Cooler Temp (°F)</label>
+          <input class="field-input" id="f-temp-cooler" type="number" placeholder="e.g. 36" inputmode="decimal">
+        </div>
+        <div class="field-row">
+          <label class="field-label">Floral Door Case Temp (°F)</label>
+          <input class="field-input" id="f-temp-floral-door" type="number" placeholder="e.g. 38" inputmode="decimal">
+        </div>
+        <div class="field-row">
+          <label class="field-label">Floral Low Profile Cut Case Temp (°F)</label>
+          <input class="field-input" id="f-temp-floral-cut" type="number" placeholder="e.g. 36" inputmode="decimal">
+        </div>
+        <div class="toggle-row">
+          <div><div class="toggle-label">Misting System Operational</div><div class="toggle-sub">Frequency & coverage adequate</div></div>
+          <label class="toggle"><input type="checkbox" id="f-misting"><span class="toggle-track"></span><span class="toggle-thumb"></span></label>
+        </div>
+        <div class="toggle-row">
+          <div><div class="toggle-label">All Refrigeration Functioning</div><div class="toggle-sub">No alarms or equipment issues</div></div>
+          <label class="toggle"><input type="checkbox" id="f-refrigeration"><span class="toggle-track"></span><span class="toggle-thumb"></span></label>
+        </div>
+        <div class="field-row">
+          <label class="field-label">Temp / Equipment Notes</label>
+          <textarea class="field-input" id="f-temp-notes" placeholder="Any alarms, malfunctions, maintenance needed, or out-of-range readings..."></textarea>
+        </div>
+      </div>
+    </div>
+
+    <!-- SECTION 5: TEAM -->
+    <div class="form-section" id="sec-5">
+      <div class="form-card">
+        <div class="form-card-header">
+          <div class="section-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg>
+          </div>
+          <div>
+            <div class="form-card-title">Team & Operations</div>
+            <div class="form-card-sub">Staffing, execution, morale</div>
+          </div>
+        </div>
+        <div class="field-row">
+          <label class="field-label">Team Engagement Rating</label>
+          <div class="rating-row">
+            <button class="rating-btn" data-field="f-team" data-v="1" onclick="setRating(this)">1</button>
+            <button class="rating-btn" data-field="f-team" data-v="2" onclick="setRating(this)">2</button>
+            <button class="rating-btn" data-field="f-team" data-v="3" onclick="setRating(this)">3</button>
+            <button class="rating-btn" data-field="f-team" data-v="4" onclick="setRating(this)">4</button>
+            <button class="rating-btn" data-field="f-team" data-v="5" onclick="setRating(this)">5</button>
+          </div>
+          <input type="hidden" id="f-team" value="">
+        </div>
+        <div class="toggle-row">
+          <div><div class="toggle-label">Sufficient Coverage</div><div class="toggle-sub">Adequate staffing for current volume</div></div>
+          <label class="toggle"><input type="checkbox" id="f-coverage"><span class="toggle-track"></span><span class="toggle-thumb"></span></label>
+        </div>
+        <div class="toggle-row">
+          <div><div class="toggle-label">Basic Produce Knowledge & Care / Handling</div><div class="toggle-sub">Team demonstrates core produce fundamentals</div></div>
+          <label class="toggle"><input type="checkbox" id="f-sop"><span class="toggle-track"></span><span class="toggle-thumb"></span></label>
+        </div>
+        <div class="toggle-row">
+          <div><div class="toggle-label">Rotation Procedures Followed</div><div class="toggle-sub">FIFO practiced across all areas</div></div>
+          <label class="toggle"><input type="checkbox" id="f-rotation"><span class="toggle-track"></span><span class="toggle-thumb"></span></label>
+        </div>
+        <div class="field-row">
+          <label class="field-label">Team Wins / Coaching Moments</label>
+          <textarea class="field-input" id="f-team-notes" placeholder="Recognize performance, note coaching needs, document training follow-ups..."></textarea>
+        </div>
+        <div class="field-row">
+          <label class="field-label">Action Items for PM / Team</label>
+          <textarea class="field-input" id="f-action-items" placeholder="List specific action items, owner, and target completion date if applicable..."></textarea>
+        </div>
+      </div>
+    </div>
+
+    <!-- SECTION 6: EQUIPMENT CONDITIONS -->
+    <div class="form-section" id="sec-6">
+      <div class="form-card">
+        <div class="form-card-header">
+          <div class="section-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8"/><path d="M12 17v4"/></svg>
+          </div>
+          <div>
+            <div class="form-card-title">Equipment Conditions</div>
+            <div class="form-card-sub">Flag items needing replacement or repair</div>
+          </div>
+        </div>
+
+        <!-- Floral Crates -->
+        <div class="field-row">
+          <label class="field-label">Floral Crates</label>
+          <select class="field-input" id="f-eq-floral-crates">
+            <option value="">Select condition...</option>
+            <option>✅ Good — no action needed</option>
+            <option>⚠️ Worn — monitor / schedule replacement</option>
+            <option>🔴 Replace — immediate action needed</option>
+          </select>
+        </div>
+        <div class="field-row eq-photo-row" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+          <div style="flex:1;min-width:160px">
+            <label class="field-label">Floral Crates Notes</label>
+            <textarea class="field-input" id="f-eq-floral-crates-notes" rows="2" placeholder="Describe condition, quantity, location..."></textarea>
+          </div>
+          <div>
+            <div class="field-label" style="margin-bottom:4px">Photo</div>
+            <div class="eq-photo-thumb" id="eq-thumb-floral-crates" onclick="addEqPhoto('floral-crates')" style="width:72px;height:72px;border-radius:10px;border:2px dashed var(--border-strong);background:var(--surface-2);display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;font-size:10px;color:var(--text-muted);gap:3px;">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 19a2 2 0 01-2 2H3a2 2 0 01-2-2V8a2 2 0 012-2h4l2-3h6l2 3h4a2 2 0 012 2z"/><circle cx="12" cy="13" r="4"/></svg>
+              Add
+            </div>
+          </div>
+        </div>
+
+        <!-- Perimeter Shelving -->
+        <div class="field-row">
+          <label class="field-label">Perimeter Shelving</label>
+          <select class="field-input" id="f-eq-shelving">
+            <option value="">Select condition...</option>
+            <option>✅ Good — no action needed</option>
+            <option>⚠️ Worn — monitor / schedule replacement</option>
+            <option>🔴 Replace — immediate action needed</option>
+          </select>
+        </div>
+        <div class="field-row eq-photo-row" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+          <div style="flex:1;min-width:160px">
+            <label class="field-label">Shelving Notes</label>
+            <textarea class="field-input" id="f-eq-shelving-notes" rows="2" placeholder="Describe condition, section, shelf location..."></textarea>
+          </div>
+          <div>
+            <div class="field-label" style="margin-bottom:4px">Photo</div>
+            <div class="eq-photo-thumb" id="eq-thumb-shelving" onclick="addEqPhoto('shelving')" style="width:72px;height:72px;border-radius:10px;border:2px dashed var(--border-strong);background:var(--surface-2);display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;font-size:10px;color:var(--text-muted);gap:3px;">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 19a2 2 0 01-2 2H3a2 2 0 01-2-2V8a2 2 0 012-2h4l2-3h6l2 3h4a2 2 0 012 2z"/><circle cx="12" cy="13" r="4"/></svg>
+              Add
+            </div>
+          </div>
+        </div>
+
+        <!-- JSI Bins -->
+        <div class="field-row">
+          <label class="field-label">JSI Bins</label>
+          <select class="field-input" id="f-eq-jsi">
+            <option value="">Select condition...</option>
+            <option>✅ Good — no action needed</option>
+            <option>⚠️ Worn — monitor / schedule replacement</option>
+            <option>🔴 Replace — immediate action needed</option>
+          </select>
+        </div>
+        <div class="field-row eq-photo-row" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+          <div style="flex:1;min-width:160px">
+            <label class="field-label">JSI Bins Notes</label>
+            <textarea class="field-input" id="f-eq-jsi-notes" rows="2" placeholder="Quantity, location, bin number if visible..."></textarea>
+          </div>
+          <div>
+            <div class="field-label" style="margin-bottom:4px">Photo</div>
+            <div class="eq-photo-thumb" id="eq-thumb-jsi" onclick="addEqPhoto('jsi')" style="width:72px;height:72px;border-radius:10px;border:2px dashed var(--border-strong);background:var(--surface-2);display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;font-size:10px;color:var(--text-muted);gap:3px;">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 19a2 2 0 01-2 2H3a2 2 0 01-2-2V8a2 2 0 012-2h4l2-3h6l2 3h4a2 2 0 012 2z"/><circle cx="12" cy="13" r="4"/></svg>
+              Add
+            </div>
+          </div>
+        </div>
+
+        <!-- European Tables -->
+        <div class="field-row">
+          <label class="field-label">Produce European Tables</label>
+          <select class="field-input" id="f-eq-euro">
+            <option value="">Select condition...</option>
+            <option>✅ Good — no action needed</option>
+            <option>⚠️ Worn — monitor / schedule replacement</option>
+            <option>🔴 Replace — immediate action needed</option>
+          </select>
+        </div>
+        <div class="field-row eq-photo-row" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+          <div style="flex:1;min-width:160px">
+            <label class="field-label">European Tables Notes</label>
+            <textarea class="field-input" id="f-eq-euro-notes" rows="2" placeholder="Table number, location, type of damage..."></textarea>
+          </div>
+          <div>
+            <div class="field-label" style="margin-bottom:4px">Photo</div>
+            <div class="eq-photo-thumb" id="eq-thumb-euro" onclick="addEqPhoto('euro')" style="width:72px;height:72px;border-radius:10px;border:2px dashed var(--border-strong);background:var(--surface-2);display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;font-size:10px;color:var(--text-muted);gap:3px;">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 19a2 2 0 01-2 2H3a2 2 0 01-2-2V8a2 2 0 012-2h4l2-3h6l2 3h4a2 2 0 012 2z"/><circle cx="12" cy="13" r="4"/></svg>
+              Add
+            </div>
+          </div>
+        </div>
+
+        <!-- Miscellaneous -->
+        <div class="field-row">
+          <label class="field-label">Miscellaneous Equipment</label>
+          <select class="field-input" id="f-eq-misc">
+            <option value="">Select condition...</option>
+            <option>✅ Good — no action needed</option>
+            <option>⚠️ Worn — monitor / schedule replacement</option>
+            <option>🔴 Replace — immediate action needed</option>
+          </select>
+        </div>
+        <div class="field-row eq-photo-row" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+          <div style="flex:1;min-width:160px">
+            <label class="field-label">Miscellaneous Notes</label>
+            <textarea class="field-input" id="f-eq-misc-notes" rows="2" placeholder="Describe item, quantity, location, urgency..."></textarea>
+          </div>
+          <div>
+            <div class="field-label" style="margin-bottom:4px">Photo</div>
+            <div class="eq-photo-thumb" id="eq-thumb-misc" onclick="addEqPhoto('misc')" style="width:72px;height:72px;border-radius:10px;border:2px dashed var(--border-strong);background:var(--surface-2);display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;font-size:10px;color:var(--text-muted);gap:3px;">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 19a2 2 0 01-2 2H3a2 2 0 01-2-2V8a2 2 0 012-2h4l2-3h6l2 3h4a2 2 0 012 2z"/><circle cx="12" cy="13" r="4"/></svg>
+              Add
+            </div>
+          </div>
+        </div>
+
+      </div>
+      <input type="file" id="eq-photo-input" accept="image/*" style="display:none" onchange="handleEqPhoto(event)">
+    </div>
+
+    <!-- SECTION 7: PHOTOS (was 6) -->
+    <div class="form-section" id="sec-7">
+      <div class="form-card">
+        <div class="form-card-header">
+          <div class="section-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 19a2 2 0 01-2 2H3a2 2 0 01-2-2V8a2 2 0 012-2h4l2-3h6l2 3h4a2 2 0 012 2z"/><circle cx="12" cy="13" r="4"/></svg>
+          </div>
+          <div>
+            <div class="form-card-title">Walk Photos</div>
+            <div class="form-card-sub">Tap + to add from camera or library</div>
+          </div>
+        </div>
+        <div class="photo-grid" id="photo-grid">
+          <div class="photo-add" onclick="addPhoto()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 19a2 2 0 01-2 2H3a2 2 0 01-2-2V8a2 2 0 012-2h4l2-3h6l2 3h4a2 2 0 012 2z"/><circle cx="12" cy="13" r="4"/><line x1="12" y1="11" x2="12" y2="15"/><line x1="10" y1="13" x2="14" y2="13"/></svg>
+            Add Photo
+          </div>
+        </div>
+        <input type="file" id="photo-input" accept="image/*" multiple style="display:none" onchange="handlePhotos(event)">
+        <div class="field-row">
+          <label class="field-label">Photo Caption Notes</label>
+          <textarea class="field-input" id="f-photo-notes" placeholder="Describe what photos show — issues, wins, specific displays or cases..."></textarea>
+        </div>
+      </div>
+    </div>
+
+    <!-- SECTION 7: SUMMARY -->
+    <div class="form-section" id="sec-8">
+      <div class="score-banner" id="score-banner">
+        <div class="score-circle"><div class="score-num" id="calc-score">—</div></div>
+        <div>
+          <div class="score-label" id="calc-grade">Complete fields</div>
+          <div class="score-sub" id="calc-sub">Rate all categories above</div>
+        </div>
+      </div>
+
+      <div class="form-card">
+        <div class="form-card-header">
+          <div class="section-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>
+          </div>
+          <div>
+            <div class="form-card-title">Walk Completion Checklist</div>
+            <div class="form-card-sub">Verify before saving</div>
+          </div>
+        </div>
+        <div class="check-item" onclick="toggleCheck(this)">
+          <div class="check-box"><svg class="check-tick" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></div>
+          <span class="check-text">Reviewed all quality issues with PM</span>
+        </div>
+        <div class="check-item" onclick="toggleCheck(this)">
+          <div class="check-box"><svg class="check-tick" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></div>
+          <span class="check-text">Action items communicated verbally</span>
+        </div>
+        <div class="check-item" onclick="toggleCheck(this)">
+          <div class="check-box"><svg class="check-tick" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></div>
+          <span class="check-text">Temperature readings logged</span>
+        </div>
+        <div class="check-item" onclick="toggleCheck(this)">
+          <div class="check-box"><svg class="check-tick" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></div>
+          <span class="check-text">Photos taken of key observations</span>
+        </div>
+        <div class="check-item" onclick="toggleCheck(this)">
+          <div class="check-box"><svg class="check-tick" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></div>
+          <span class="check-text">Positive recognition given to team</span>
+        </div>
+        <div class="check-item" onclick="toggleCheck(this)">
+          <div class="check-box"><svg class="check-tick" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></div>
+          <span class="check-text">Follow-up date / next steps set</span>
+        </div>
+      </div>
+
+      <div class="form-card">
+        <div class="form-card-header">
+          <div class="section-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+          </div>
+          <div>
+            <div class="form-card-title">Executive Summary</div>
+            <div class="form-card-sub">Top-line narrative for the report</div>
+          </div>
+        </div>
+        <div class="field-row">
+          <label class="field-label">Summary Statement</label>
+          <textarea class="field-input" id="f-summary" placeholder="Write a concise 2-4 sentence summary of this walk — overall performance, key wins, primary concerns, and recommended next steps..."></textarea>
+        </div>
+        <div class="field-row">
+          <label class="field-label">Priority Follow-Up Items</label>
+          <textarea class="field-input" id="f-followup" placeholder="List top 3-5 items requiring follow-up with target dates and owners..."></textarea>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="form-actions">
+    <button class="action-btn secondary" onclick="prevSection()">← Back</button>
+    <button class="action-btn primary" id="next-btn" onclick="nextSection()">Next →</button>
+  </div>
+</div>
+
+<!-- ══════════════════════ DETAIL VIEW ══════════════════════ -->
+<div id="view-detail" class="view">
+  <div class="detail-hero">
+    <div class="detail-nav">
+      <button class="icon-btn" onclick="showView('home')">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"/></svg>
+      </button>
+      <button class="icon-btn" onclick="editCurrentWalk()">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+      </button>
+    </div>
+    <div class="detail-store" id="d-store">Store #</div>
+    <div class="detail-date" id="d-date"></div>
+    <div class="detail-score-row">
+      <div class="detail-score" id="d-score">—</div>
+      <div class="detail-score-info">
+        <div class="detail-grade" id="d-grade">—</div>
+        <div class="detail-grade-sub" id="d-grade-sub">—</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="detail-body" id="detail-body">
+    <!-- filled by JS -->
+  </div>
+
+  <div class="share-bar">
+    <button class="share-btn del" onclick="deleteCurrentWalk()">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4h6v2"/></svg>
+      Delete
+    </button>
+    <button class="share-btn pdf" onclick="generateAndSharePDF()">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 12v8a2 2 0 002 2h12a2 2 0 002-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg>
+      Share as PDF
+    </button>
+  </div>
+</div>
+
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>
+// ── STATE ──
+let walks = JSON.parse(localStorage.getItem('produce_walks') || '[]');
+let photos = []; // base64 strings for current walk
+let equipmentPhotos = {}; // keyed by equipment type
+let currentEqPhotoTarget = null;
+let currentWalkId = null;
+let currentSection = 0;
+const TOTAL_SECTIONS = 10;
+
+// ── VIEW NAVIGATION ──
+function showView(name) {
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.getElementById('view-' + name).classList.add('active');
+  window.scrollTo(0,0);
+}
+
+// ── HOME ──
+function updateHome() {
+  const list = document.getElementById('walks-list');
+  const now = new Date();
+  const weekStart = new Date(now); weekStart.setDate(now.getDate() - 7);
+
+  document.getElementById('stat-total').textContent = walks.length;
+
+  const thisWeek = walks.filter(w => new Date(w.date) >= weekStart).length;
+  document.getElementById('stat-this-week').textContent = thisWeek;
+
+  const scores = walks.filter(w => w.score > 0).map(w => w.score);
+  document.getElementById('stat-avg').textContent = scores.length ? Math.round(scores.reduce((a,b)=>a+b,0)/scores.length) : '—';
+
+  const storeNums = new Set(walks.map(w => w.storeNum).filter(Boolean));
+  document.getElementById('stat-stores').textContent = storeNums.size;
+
+  if (!walks.length) {
+    list.innerHTML = '<div class="empty-state"><div class="empty-icon">🥦</div><p>No walks captured yet.<br>Tap above to start your first.</p></div>';
+    return;
+  }
+
+  const sorted = [...walks].sort((a,b) => new Date(b.date) - new Date(a.date));
+  list.innerHTML = sorted.map(w => {
+    const sc = w.score;
+    const cls = sc >= 80 ? '' : sc >= 60 ? ' score-warn' : ' score-bad';
+    const scoreDisplay = sc > 0 ? sc : '—';
+    return `<div class="walk-card" onclick="openWalk('${w.id}')">
+      <div class="walk-card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg></div>
+      <div class="walk-card-body">
+        <div class="walk-card-store">#${w.storeNum || '—'} ${w.storeName || ''}</div>
+        <div class="walk-card-meta">${formatDate(w.date)} · ${w.purpose || 'Store Walk'}</div>
+      </div>
+      <div class="walk-card-score${cls}">${scoreDisplay}</div>
+    </div>`;
+  }).join('');
+}
+
+function formatDate(d) {
+  if (!d) return '—';
+  const dt = new Date(d + 'T12:00:00');
+  return dt.toLocaleDateString('en-US', { month:'short', day:'numeric', year:'numeric' });
+}
+
+// ── NEW WALK ──
+function startNewWalk() {
+  resetForm();
+  currentWalkId = null;
+  goSection(0);
+  // pre-fill today
+  const today = new Date().toISOString().split('T')[0];
+  const now = new Date();
+  document.getElementById('f-date').value = today;
+  document.getElementById('f-time').value = now.toTimeString().slice(0,5);
+  document.getElementById('f-rc').value = 'José Rivera';
+  showView('form');
+}
+
+function resetForm() {
+  photos = [];
+  currentSection = 0;
+  const fields = ['f-store-num','f-store-name','f-district','f-date','f-time','f-rc','f-pm','f-purpose','f-walk-notes',
+    'f-cleanliness','f-signage','f-fullness','f-planogram','f-promo','f-dept-notes',
+    'f-wet','f-berries','f-tropical','f-apples','f-cutfruit','f-organic','f-quality-notes','f-dates',
+    'f-shrink','f-shrink-notes','f-shrink-level',
+    'f-temp-wet','f-temp-case','f-temp-cooler','f-temp-floral-door','f-temp-floral-cut','f-temp-notes',
+    'f-eq-floral-crates','f-eq-floral-crates-notes','f-eq-shelving','f-eq-shelving-notes',
+    'f-eq-jsi','f-eq-jsi-notes','f-eq-euro','f-eq-euro-notes','f-eq-misc','f-eq-misc-notes',
+    'f-team','f-team-notes','f-action-items',
+    'f-photo-notes','f-summary','f-followup'];
+  fields.forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.value = '';
+  });
+  const checks = ['f-banana-log','f-recovery','f-markdown','f-shrink-track','f-misting','f-refrigeration','f-coverage','f-sop','f-rotation'];
+  checks.forEach(id => { const el = document.getElementById(id); if(el) el.checked = false; });
+  document.querySelectorAll('.rating-btn').forEach(b => b.classList.remove('sel'));
+  document.querySelectorAll('.check-item').forEach(ci => ci.classList.remove('checked'));
+  equipmentPhotos = {};
+  ['floral-crates','shelving','jsi','euro','misc'].forEach(k => {
+    const t = document.getElementById('eq-thumb-' + k);
+    if (t) t.innerHTML = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 19a2 2 0 01-2 2H3a2 2 0 01-2-2V8a2 2 0 012-2h4l2-3h6l2 3h4a2 2 0 012 2z"/><circle cx="12" cy="13" r="4"/></svg>Add';
+  });
+  const grid = document.getElementById('photo-grid');
+  grid.innerHTML = `<div class="photo-add" onclick="addPhoto()">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 19a2 2 0 01-2 2H3a2 2 0 01-2-2V8a2 2 0 012-2h4l2-3h6l2 3h4a2 2 0 012 2z"/><circle cx="12" cy="13" r="4"/><line x1="12" y1="11" x2="12" y2="15"/><line x1="10" y1="13" x2="14" y2="13"/></svg>
+    Add Photo
+  </div>`;
+}
+
+// ── FORM NAVIGATION ──
+function goSection(idx) {
+  document.querySelectorAll('.form-section').forEach((s,i) => s.classList.toggle('active', i === idx));
+  document.querySelectorAll('.section-tab').forEach((t,i) => t.classList.toggle('active', i === idx));
+  currentSection = idx;
+  const pct = Math.round(((idx + 1) / TOTAL_SECTIONS) * 100);
+  document.getElementById('form-progress').style.width = pct + '%';
+  const nextBtn = document.getElementById('next-btn');
+  if (idx === TOTAL_SECTIONS - 1) { nextBtn.textContent = '✓ Save Walk'; nextBtn.onclick = saveWalk; }
+  else { nextBtn.textContent = 'Next →'; nextBtn.onclick = nextSection; }
+  if (idx === TOTAL_SECTIONS - 1) updateScore();
+  // scroll tabs into view
+  const tab = document.querySelectorAll('.section-tab')[idx];
+  if (tab) tab.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+  document.getElementById('form-body').scrollTo(0, 0);
+}
+
+function nextSection() { if (currentSection < TOTAL_SECTIONS - 1) goSection(currentSection + 1); }
+function prevSection() { if (currentSection > 0) goSection(currentSection - 1); }
+
+function confirmCancel() {
+  if (confirm('Discard this walk? All unsaved data will be lost.')) showView('home');
+}
+
+// ── RATINGS ──
+function setRating(btn) {
+  const field = btn.dataset.field;
+  const val = btn.dataset.v;
+  document.querySelectorAll(`.rating-btn[data-field="${field}"]`).forEach(b => b.classList.remove('sel'));
+  btn.classList.add('sel');
+  document.getElementById(field).value = val;
+}
+
+// ── TOGGLES ──
+function toggleCheck(el) { el.classList.toggle('checked'); }
+
+// ── PHOTOS ──
+function addPhoto() { document.getElementById('photo-input').click(); }
+
+function handlePhotos(e) {
+  const files = Array.from(e.target.files);
+  files.forEach(file => {
+    const reader = new FileReader();
+    reader.onload = ev => {
+      photos.push(ev.target.result);
+      renderPhotos();
+    };
+    reader.readAsDataURL(file);
+  });
+  e.target.value = '';
+}
+
+function renderPhotos() {
+  equipmentPhotos = {};
+  ['floral-crates','shelving','jsi','euro','misc'].forEach(k => {
+    const t = document.getElementById('eq-thumb-' + k);
+    if (t) t.innerHTML = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 19a2 2 0 01-2 2H3a2 2 0 01-2-2V8a2 2 0 012-2h4l2-3h6l2 3h4a2 2 0 012 2z"/><circle cx="12" cy="13" r="4"/></svg>Add';
+  });
+  const grid = document.getElementById('photo-grid');
+  const thumbs = photos.map((src, i) => `
+    <div class="photo-thumb">
+      <img src="${src}" alt="Walk photo ${i+1}">
+      <button class="photo-remove" onclick="removePhoto(${i})">×</button>
+    </div>`).join('');
+  grid.innerHTML = thumbs + `<div class="photo-add" onclick="addPhoto()">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 19a2 2 0 01-2 2H3a2 2 0 01-2-2V8a2 2 0 012-2h4l2-3h6l2 3h4a2 2 0 012 2z"/><circle cx="12" cy="13" r="4"/><line x1="12" y1="11" x2="12" y2="15"/><line x1="10" y1="13" x2="14" y2="13"/></svg>
+    Add Photo
+  </div>`;
+}
+
+function removePhoto(i) { photos.splice(i, 1); renderPhotos(); }
+
+// ── SCORE ──
+function computeScore() {
+  const ratingFields = ['f-cleanliness','f-signage','f-fullness','f-planogram','f-promo','f-wet','f-berries','f-tropical','f-apples','f-cutfruit','f-organic','f-shrink','f-team'];
+  let total = 0, count = 0;
+  ratingFields.forEach(id => {
+    const v = parseInt(document.getElementById(id)?.value || '0');
+    if (v > 0) { total += v; count++; }
+  });
+  if (count === 0) return 0;
+  return Math.round((total / (count * 5)) * 100);
+}
+
+function updateScore() {
+  const score = computeScore();
+  const el = document.getElementById('calc-score');
+  const gradeEl = document.getElementById('calc-grade');
+  const subEl = document.getElementById('calc-sub');
+  if (score === 0) { el.textContent = '—'; gradeEl.textContent = 'Rate categories'; subEl.textContent = 'Sections 2-6'; return; }
+  el.textContent = score;
+  if (score >= 90) { gradeEl.textContent = 'Outstanding'; subEl.textContent = 'Exceptional execution'; }
+  else if (score >= 80) { gradeEl.textContent = 'Exceeds Standards'; subEl.textContent = 'Strong performance'; }
+  else if (score >= 70) { gradeEl.textContent = 'Meets Standards'; subEl.textContent = 'Solid — room to improve'; }
+  else if (score >= 60) { gradeEl.textContent = 'Below Standards'; subEl.textContent = 'Needs attention'; }
+  else { gradeEl.textContent = 'Unsatisfactory'; subEl.textContent = 'Immediate action required'; }
+}
+
+function gradeFromScore(s) {
+  if (s >= 90) return { grade: 'Outstanding', sub: 'Exceptional execution' };
+  if (s >= 80) return { grade: 'Exceeds Standards', sub: 'Strong performance' };
+  if (s >= 70) return { grade: 'Meets Standards', sub: 'Room to improve' };
+  if (s >= 60) return { grade: 'Below Standards', sub: 'Needs attention' };
+  if (s > 0)   return { grade: 'Unsatisfactory', sub: 'Immediate action required' };
+  return { grade: '—', sub: 'Not rated' };
+}
+
+// ── EQUIPMENT PHOTOS ──
+function addEqPhoto(key) {
+  currentEqPhotoTarget = key;
+  document.getElementById('eq-photo-input').click();
+}
+
+function handleEqPhoto(e) {
+  const file = e.target.files[0];
+  if (!file || !currentEqPhotoTarget) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    equipmentPhotos[currentEqPhotoTarget] = ev.target.result;
+    const thumb = document.getElementById('eq-thumb-' + currentEqPhotoTarget);
+    if (thumb) {
+      thumb.style.border = '2px solid var(--green-500)';
+      thumb.style.padding = '0';
+      thumb.style.overflow = 'hidden';
+      thumb.innerHTML = `<img src="${ev.target.result}" style="width:100%;height:100%;object-fit:cover;border-radius:8px"><div onclick="removeEqPhoto('${currentEqPhotoTarget}');event.stopPropagation()" style="position:absolute;top:3px;right:3px;width:18px;height:18px;border-radius:50%;background:rgba(0,0,0,0.6);color:#fff;font-size:12px;display:flex;align-items:center;justify-content:center;cursor:pointer">×</div>`;
+      thumb.style.position = 'relative';
+    }
+  };
+  reader.readAsDataURL(file);
+  e.target.value = '';
+}
+
+function removeEqPhoto(key) {
+  delete equipmentPhotos[key];
+  const thumb = document.getElementById('eq-thumb-' + key);
+  if (thumb) {
+    thumb.style.border = '2px dashed var(--border-strong)';
+    thumb.style.position = '';
+    thumb.innerHTML = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 19a2 2 0 01-2 2H3a2 2 0 01-2-2V8a2 2 0 012-2h4l2-3h6l2 3h4a2 2 0 012 2z"/><circle cx="12" cy="13" r="4"/></svg>Add';
+  }
+}
+
+// ── SAVE ──
+function saveWalk() {
+  const storeNum = document.getElementById('f-store-num').value.trim();
+  if (!storeNum) { alert('Please enter a store number before saving.'); goSection(0); return; }
+
+  const score = computeScore();
+  const walk = {
+    id: currentWalkId || ('walk_' + Date.now()),
+    storeNum, storeName: document.getElementById('f-store-name').value.trim(),
+    district: document.getElementById('f-district').value,
+    date: document.getElementById('f-date').value,
+    time: document.getElementById('f-time').value,
+    rc: document.getElementById('f-rc').value.trim(),
+    pm: document.getElementById('f-pm').value.trim(),
+    purpose: document.getElementById('f-purpose').value,
+    walkNotes: document.getElementById('f-walk-notes').value.trim(),
+    // dept
+    cleanliness: document.getElementById('f-cleanliness').value,
+    signage: document.getElementById('f-signage').value,
+    fullness: document.getElementById('f-fullness').value,
+    planogram: document.getElementById('f-planogram').value,
+    promo: document.getElementById('f-promo').value,
+    deptNotes: document.getElementById('f-dept-notes').value.trim(),
+    // quality
+    wet: document.getElementById('f-wet').value,
+    berries: document.getElementById('f-berries').value,
+    tropical: document.getElementById('f-tropical').value,
+    apples: document.getElementById('f-apples').value,
+    cutfruit: document.getElementById('f-cutfruit').value,
+    organic: document.getElementById('f-organic').value,
+    qualityNotes: document.getElementById('f-quality-notes').value.trim(),
+    dates: document.getElementById('f-dates').value,
+    // shrink
+    shrink: document.getElementById('f-shrink').value,
+    bananaLog: document.getElementById('f-banana-log').checked,
+    recovery: document.getElementById('f-recovery').checked,
+    markdown: document.getElementById('f-markdown').checked,
+    shrinkTrack: document.getElementById('f-shrink-track').checked,
+    shrinkNotes: document.getElementById('f-shrink-notes').value.trim(),
+    shrinkLevel: document.getElementById('f-shrink-level').value,
+    // temps
+    tempWet: document.getElementById('f-temp-wet').value,
+    tempCase: document.getElementById('f-temp-case').value,
+    tempCooler: document.getElementById('f-temp-cooler').value,
+    tempFloralDoor: document.getElementById('f-temp-floral-door').value,
+    tempFloralCut: document.getElementById('f-temp-floral-cut').value,
+    misting: document.getElementById('f-misting').checked,
+    refrigeration: document.getElementById('f-refrigeration').checked,
+    tempNotes: document.getElementById('f-temp-notes').value.trim(),
+    // equipment
+    eqFloralCrates: document.getElementById('f-eq-floral-crates').value,
+    eqFloralCratesNotes: document.getElementById('f-eq-floral-crates-notes').value.trim(),
+    eqShelving: document.getElementById('f-eq-shelving').value,
+    eqShelvingNotes: document.getElementById('f-eq-shelving-notes').value.trim(),
+    eqJsi: document.getElementById('f-eq-jsi').value,
+    eqJsiNotes: document.getElementById('f-eq-jsi-notes').value.trim(),
+    eqEuro: document.getElementById('f-eq-euro').value,
+    eqEuroNotes: document.getElementById('f-eq-euro-notes').value.trim(),
+    eqMisc: document.getElementById('f-eq-misc').value,
+    eqMiscNotes: document.getElementById('f-eq-misc-notes').value.trim(),
+    eqPhotos: {...equipmentPhotos},
+    // team
+    team: document.getElementById('f-team').value,
+    coverage: document.getElementById('f-coverage').checked,
+    sop: document.getElementById('f-sop').checked,
+    rotation: document.getElementById('f-rotation').checked,
+    teamNotes: document.getElementById('f-team-notes').value.trim(),
+    actionItems: document.getElementById('f-action-items').value.trim(),
+    // summary
+    photoNotes: document.getElementById('f-photo-notes').value.trim(),
+    summary: document.getElementById('f-summary').value.trim(),
+    followup: document.getElementById('f-followup').value.trim(),
+    photos: [...photos],
+    score, savedAt: new Date().toISOString()
+  };
+
+  if (currentWalkId) {
+    const idx = walks.findIndex(w => w.id === currentWalkId);
+    if (idx >= 0) walks[idx] = walk; else walks.push(walk);
+  } else {
+    walks.unshift(walk);
+  }
+
+  localStorage.setItem('produce_walks', JSON.stringify(walks));
+  updateHome();
+  showView('home');
+}
+
+// ── DETAIL VIEW ──
+function openWalk(id) {
+  const walk = walks.find(w => w.id === id);
+  if (!walk) return;
+  currentWalkId = id;
+  const { grade, sub } = gradeFromScore(walk.score);
+
+  document.getElementById('d-store').textContent = `#${walk.storeNum} ${walk.storeName}`;
+  document.getElementById('d-date').textContent = `${formatDate(walk.date)}${walk.time ? ' · ' + walk.time : ''} · ${walk.rc || ''}`;
+  document.getElementById('d-score').textContent = walk.score || '—';
+  document.getElementById('d-grade').textContent = grade;
+  document.getElementById('d-grade-sub').textContent = sub;
+
+  const ratingLabel = v => {
+    if (!v) return '<span style="color:var(--text-muted)">Not rated</span>';
+    const cls = v >= 4 ? 'rb-green' : v >= 3 ? 'rb-amber' : 'rb-red';
+    const lbl = ['','Poor','Below Avg','Average','Good','Excellent'][v];
+    return `<span class="rating-badge ${cls}">${v}/5 · ${lbl}</span>`;
+  };
+  const yn = b => b ? '✅ Yes' : '❌ No';
+  const tf = v => v ? `${v}°F` : '—';
+
+  let html = '';
+
+  if (walk.summary) html += `<div class="detail-card">
+    <div class="detail-card-title">Executive Summary</div>
+    <div class="field-row"><p style="font-size:14px;line-height:1.6;color:var(--text-primary)">${walk.summary}</p></div>
+    ${walk.followup ? `<div class="field-row"><div class="detail-row-label">Follow-Up Items</div><p style="font-size:13px;line-height:1.5;color:var(--text-secondary);white-space:pre-line">${walk.followup}</p></div>` : ''}
+  </div>`;
+
+  html += `<div class="detail-card">
+    <div class="detail-card-title">Department Ratings</div>
+    <div class="detail-row"><div><div class="detail-row-label">Cleanliness</div></div><div>${ratingLabel(walk.cleanliness)}</div></div>
+    <div class="detail-row"><div><div class="detail-row-label">Signage & Pricing</div></div><div>${ratingLabel(walk.signage)}</div></div>
+    <div class="detail-row"><div><div class="detail-row-label">Case Fullness</div></div><div>${ratingLabel(walk.fullness)}</div></div>
+    <div class="detail-row"><div><div class="detail-row-label">Planogram</div></div><div>${ratingLabel(walk.planogram)}</div></div>
+    <div class="detail-row"><div><div class="detail-row-label">Promo Execution</div></div><div>${ratingLabel(walk.promo)}</div></div>
+    ${walk.deptNotes ? `<div class="detail-row"><div class="detail-row-label">Notes</div></div><div class="field-row"><p style="font-size:13px;color:var(--text-secondary);line-height:1.5">${walk.deptNotes}</p></div>` : ''}
+  </div>`;
+
+  html += `<div class="detail-card">
+    <div class="detail-card-title">Quality Ratings</div>
+    <div class="detail-row"><div><div class="detail-row-label">Wet Rack / Service Case</div></div><div>${ratingLabel(walk.wet)}</div></div>
+    <div class="detail-row"><div><div class="detail-row-label">Berries</div></div><div>${ratingLabel(walk.berries)}</div></div>
+    <div class="detail-row"><div><div class="detail-row-label">Tropical / Specialty</div></div><div>${ratingLabel(walk.tropical)}</div></div>
+    <div class="detail-row"><div><div class="detail-row-label">Apples / Pears</div></div><div>${ratingLabel(walk.apples)}</div></div>
+    <div class="detail-row"><div><div class="detail-row-label">Cut Fruit / Value-Added</div></div><div>${ratingLabel(walk.cutfruit)}</div></div>
+    <div class="detail-row"><div><div class="detail-row-label">Organic Section</div></div><div>${ratingLabel(walk.organic)}</div></div>
+    ${walk.dates ? `<div class="detail-row"><div><div class="detail-row-label">Date Code Compliance</div></div><div style="font-size:13px;text-align:right;max-width:60%">${walk.dates}</div></div>` : ''}
+    ${walk.qualityNotes ? `<div class="field-row"><p style="font-size:13px;color:var(--text-secondary);line-height:1.5;white-space:pre-line">${walk.qualityNotes}</p></div>` : ''}
+  </div>`;
+
+  html += `<div class="detail-card">
+    <div class="detail-card-title">Shrink & Temps</div>
+    <div class="detail-row"><div><div class="detail-row-label">Shrink Control</div></div><div>${ratingLabel(walk.shrink)}</div></div>
+    ${walk.shrinkLevel ? `<div class="detail-row"><div class="detail-row-label">Shrink Level</div><div class="detail-row-val" style="font-size:13px">${walk.shrinkLevel}</div></div>` : ''}
+    <div class="detail-row"><div><div class="detail-row-label">Banana Box Venting</div></div><div style="font-size:14px">${yn(walk.bananaLog)}</div></div>
+    <div class="detail-row"><div><div class="detail-row-label">Recovery Area</div></div><div style="font-size:14px">${yn(walk.recovery)}</div></div>
+    <div class="detail-row"><div><div class="detail-row-label">Reworks Being Done</div></div><div style="font-size:14px">${yn(walk.markdown)}</div></div>
+    <div class="detail-row"><div><div class="detail-row-label">Wet Rack Temp</div></div><div style="font-size:14px;font-weight:600">${tf(walk.tempWet)}</div></div>
+    <div class="detail-row"><div><div class="detail-row-label">Ref. Case Temp</div></div><div style="font-size:14px;font-weight:600">${tf(walk.tempCase)}</div></div>
+    <div class="detail-row"><div><div class="detail-row-label">Cooler Temp</div></div><div style="font-size:14px;font-weight:600">${tf(walk.tempCooler)}</div></div>
+    <div class="detail-row"><div><div class="detail-row-label">Floral Door Case Temp</div></div><div style="font-size:14px;font-weight:600">${tf(walk.tempFloralDoor)}</div></div>
+    <div class="detail-row"><div><div class="detail-row-label">Floral Low Profile Temp</div></div><div style="font-size:14px;font-weight:600">${tf(walk.tempFloralCut)}</div></div>
+    <div class="detail-row"><div><div class="detail-row-label">Misting System</div></div><div style="font-size:14px">${yn(walk.misting)}</div></div>
+    <div class="detail-row"><div><div class="detail-row-label">Refrigeration OK</div></div><div style="font-size:14px">${yn(walk.refrigeration)}</div></div>
+    ${walk.shrinkNotes ? `<div class="field-row"><p style="font-size:13px;color:var(--text-secondary);line-height:1.5;white-space:pre-line">${walk.shrinkNotes}</p></div>` : ''}
+  </div>`;
+
+  html += `<div class="detail-card">
+    <div class="detail-card-title">Team</div>
+    <div class="detail-row"><div><div class="detail-row-label">Team Engagement</div></div><div>${ratingLabel(walk.team)}</div></div>
+    <div class="detail-row"><div><div class="detail-row-label">Coverage Adequate</div></div><div style="font-size:14px">${yn(walk.coverage)}</div></div>
+    <div class="detail-row"><div><div class="detail-row-label">Produce Knowledge & Care</div></div><div style="font-size:14px">${yn(walk.sop)}</div></div>
+    <div class="detail-row"><div><div class="detail-row-label">FIFO Rotation</div></div><div style="font-size:14px">${yn(walk.rotation)}</div></div>
+    ${walk.teamNotes ? `<div class="field-row"><div class="detail-row-label" style="margin-bottom:4px">Team Notes</div><p style="font-size:13px;color:var(--text-secondary);line-height:1.5;white-space:pre-line">${walk.teamNotes}</p></div>` : ''}
+    ${walk.actionItems ? `<div class="field-row"><div class="detail-row-label" style="margin-bottom:4px">Action Items</div><p style="font-size:13px;color:var(--text-secondary);line-height:1.5;white-space:pre-line">${walk.actionItems}</p></div>` : ''}
+  </div>`;
+
+  // Equipment card
+  const eqItems = [
+    {label: 'Floral Crates', status: walk.eqFloralCrates, notes: walk.eqFloralCratesNotes, photo: walk.eqPhotos && walk.eqPhotos['floral-crates']},
+    {label: 'Perimeter Shelving', status: walk.eqShelving, notes: walk.eqShelvingNotes, photo: walk.eqPhotos && walk.eqPhotos['shelving']},
+    {label: 'JSI Bins', status: walk.eqJsi, notes: walk.eqJsiNotes, photo: walk.eqPhotos && walk.eqPhotos['jsi']},
+    {label: 'European Tables', status: walk.eqEuro, notes: walk.eqEuroNotes, photo: walk.eqPhotos && walk.eqPhotos['euro']},
+    {label: 'Miscellaneous', status: walk.eqMisc, notes: walk.eqMiscNotes, photo: walk.eqPhotos && walk.eqPhotos['misc']},
+  ].filter(i => i.status || i.notes || i.photo);
+  if (eqItems.length) {
+    html += `<div class="detail-card"><div class="detail-card-title">Equipment Conditions</div>` +
+      eqItems.map(item => {
+        const s = item.status || '';
+        const badge = s.startsWith('✅') ? `<span class="rating-badge rb-green">${s}</span>` :
+                      s.startsWith('⚠️') ? `<span class="rating-badge rb-amber">${s}</span>` :
+                      s.startsWith('🔴') ? `<span class="rating-badge rb-red">${s}</span>` : '';
+        return `<div style="padding:12px 18px;border-bottom:1px solid var(--border)">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;flex-wrap:wrap">
+            <div style="font-weight:600;font-size:14px;color:var(--text-primary)">${item.label}</div>
+            ${badge}
+          </div>
+          ${item.notes ? `<p style="font-size:13px;color:var(--text-secondary);margin-top:4px;line-height:1.5">${item.notes}</p>` : ''}
+          ${item.photo ? `<img src="${item.photo}" style="width:100%;max-width:200px;border-radius:8px;margin-top:8px;object-fit:cover">` : ''}
+        </div>`;
+      }).join('') + `</div>`;
+  }
+
+  if (walk.photos && walk.photos.length) {
+    html += `<div class="detail-card">
+      <div class="detail-card-title">Photos (${walk.photos.length})</div>
+      <div class="photo-strip">${walk.photos.map((src,i) => `<img src="${src}" alt="Photo ${i+1}">`).join('')}</div>
+      ${walk.photoNotes ? `<div class="field-row"><p style="font-size:13px;color:var(--text-secondary);line-height:1.5">${walk.photoNotes}</p></div>` : ''}
+    </div>`;
+  }
+
+  document.getElementById('detail-body').innerHTML = html;
+  showView('detail');
+}
+
+function editCurrentWalk() {
+  const walk = walks.find(w => w.id === currentWalkId);
+  if (!walk) return;
+  // Populate form fields
+  resetForm();
+  // fill
+  const set = (id, v) => { const el = document.getElementById(id); if(el) el.value = v || ''; };
+  set('f-store-num', walk.storeNum); set('f-store-name', walk.storeName);
+  set('f-district', walk.district); set('f-date', walk.date); set('f-time', walk.time);
+  set('f-rc', walk.rc); set('f-pm', walk.pm); set('f-purpose', walk.purpose);
+  set('f-walk-notes', walk.walkNotes);
+  set('f-cleanliness', walk.cleanliness); set('f-signage', walk.signage);
+  set('f-fullness', walk.fullness); set('f-planogram', walk.planogram);
+  set('f-promo', walk.promo); set('f-dept-notes', walk.deptNotes);
+  set('f-wet', walk.wet); set('f-berries', walk.berries);
+  set('f-tropical', walk.tropical); set('f-apples', walk.apples);
+  set('f-cutfruit', walk.cutfruit); set('f-organic', walk.organic);
+  set('f-quality-notes', walk.qualityNotes); set('f-dates', walk.dates);
+  set('f-shrink', walk.shrink); set('f-shrink-notes', walk.shrinkNotes);
+  set('f-shrink-level', walk.shrinkLevel);
+  set('f-temp-wet', walk.tempWet); set('f-temp-case', walk.tempCase);
+  set('f-temp-cooler', walk.tempCooler); set('f-temp-floral-door', walk.tempFloralDoor); set('f-temp-floral-cut', walk.tempFloralCut); set('f-temp-notes', walk.tempNotes);
+  set('f-eq-floral-crates', walk.eqFloralCrates); set('f-eq-floral-crates-notes', walk.eqFloralCratesNotes);
+  set('f-eq-shelving', walk.eqShelving); set('f-eq-shelving-notes', walk.eqShelvingNotes);
+  set('f-eq-jsi', walk.eqJsi); set('f-eq-jsi-notes', walk.eqJsiNotes);
+  set('f-eq-euro', walk.eqEuro); set('f-eq-euro-notes', walk.eqEuroNotes);
+  set('f-eq-misc', walk.eqMisc); set('f-eq-misc-notes', walk.eqMiscNotes);
+  set('f-team', walk.team); set('f-team-notes', walk.teamNotes);
+  set('f-action-items', walk.actionItems);
+  set('f-photo-notes', walk.photoNotes); set('f-summary', walk.summary);
+  set('f-followup', walk.followup);
+  // restore ratings
+  ['f-cleanliness','f-signage','f-fullness','f-planogram','f-promo','f-wet','f-berries','f-tropical','f-apples','f-cutfruit','f-organic','f-shrink','f-team'].forEach(fid => {
+    const v = walk[fid.replace('f-','').replace(/-([a-z])/g, (_,c)=>c.toUpperCase())] || document.getElementById(fid).value;
+    if (v) {
+      const btn = document.querySelector(`.rating-btn[data-field="${fid}"][data-v="${v}"]`);
+      if (btn) btn.classList.add('sel');
+    }
+  });
+  // toggles
+  const tc = (id, v) => { const el = document.getElementById(id); if(el) el.checked = v; };
+  tc('f-banana-log', walk.bananaLog); tc('f-recovery', walk.recovery);
+  tc('f-markdown', walk.markdown); tc('f-shrink-track', walk.shrinkTrack);
+  tc('f-misting', walk.misting); tc('f-refrigeration', walk.refrigeration);
+  tc('f-coverage', walk.coverage); tc('f-sop', walk.sop); tc('f-rotation', walk.rotation);
+  // photos
+  photos = [...(walk.photos || [])];
+  renderPhotos();
+  // restore equipment photos
+  if (walk.eqPhotos) {
+    equipmentPhotos = {...walk.eqPhotos};
+    Object.keys(equipmentPhotos).forEach(k => {
+      const thumb = document.getElementById('eq-thumb-' + k);
+      if (thumb && equipmentPhotos[k]) {
+        thumb.style.border = '2px solid var(--green-500)';
+        thumb.style.position = 'relative';
+        thumb.style.overflow = 'hidden';
+        thumb.style.padding = '0';
+        thumb.innerHTML = `<img src="${equipmentPhotos[k]}" style="width:100%;height:100%;object-fit:cover;border-radius:8px"><div onclick="removeEqPhoto('${k}');event.stopPropagation()" style="position:absolute;top:3px;right:3px;width:18px;height:18px;border-radius:50%;background:rgba(0,0,0,0.6);color:#fff;font-size:12px;display:flex;align-items:center;justify-content:center;cursor:pointer">×</div>`;
+      }
+    });
+  }
+  goSection(0);
+  showView('form');
+}
+
+function deleteCurrentWalk() {
+  if (!confirm('Delete this store walk? This cannot be undone.')) return;
+  walks = walks.filter(w => w.id !== currentWalkId);
+  localStorage.setItem('produce_walks', JSON.stringify(walks));
+  updateHome();
+  showView('home');
+}
+
+// ── PDF GENERATION ──
+function generateAndSharePDF() {
+  const walk = walks.find(w => w.id === currentWalkId);
+  if (!walk) return;
+
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'letter' });
+
+  const W = 215.9, margin = 18, col = W - margin*2;
+  let y = 0;
+
+  const checkPage = (needed = 10) => {
+    if (y + needed > 270) { doc.addPage(); y = margin; }
+  };
+
+  const hex2rgb = hex => {
+    const r = parseInt(hex.slice(1,3),16), g = parseInt(hex.slice(3,5),16), b = parseInt(hex.slice(5,7),16);
+    return [r,g,b];
+  };
+
+  const setColor = hex => doc.setTextColor(...hex2rgb(hex));
+  const setFill = hex => doc.setFillColor(...hex2rgb(hex));
+
+  // Header band
+  setFill('#1a3a2a');
+  doc.rect(0, 0, W, 38, 'F');
+  setFill('#2e7a50');
+  doc.rect(0, 34, W, 4, 'F');
+
+  doc.setFont('helvetica','bold');
+  doc.setFontSize(22);
+  setColor('#ffffff');
+  doc.text('PRODUCE STORE WALK', margin, 16);
+
+  doc.setFontSize(11);
+  doc.setFont('helvetica','normal');
+  setColor('#7dd4a4');
+  doc.text(`Store #${walk.storeNum} ${walk.storeName}`, margin, 24);
+  doc.text(`${formatDate(walk.date)}  ·  ${walk.purpose || 'Store Walk'}  ·  RC: ${walk.rc || '—'}`, margin, 30);
+
+  // Score badge
+  const { grade } = gradeFromScore(walk.score);
+  setFill('#3a9862');
+  doc.roundedRect(W - margin - 38, 5, 38, 24, 3, 3, 'F');
+  doc.setFont('helvetica','bold');
+  doc.setFontSize(20);
+  setColor('#ffffff');
+  doc.text(walk.score ? String(walk.score) : '—', W - margin - 19, 19, { align: 'center' });
+  doc.setFontSize(7);
+  setColor('#b3e8cc');
+  doc.text(grade.toUpperCase(), W - margin - 19, 25, { align: 'center' });
+
+  y = 46;
+
+  // Quick info row
+  const infoItems = [
+    ['District', walk.district || '—'],
+    ['PM Present', walk.pm || '—'],
+    ['Time', walk.time || '—'],
+    ['Date Codes', walk.dates?.split(' ')[0] || '—'],
+    ['Shrink Level', walk.shrinkLevel?.split(' ')[0] || '—'],
+  ];
+  const iw = col / infoItems.length;
+  setFill('#f2fbf6');
+  doc.rect(margin, y, col, 14, 'F');
+  doc.setDrawColor(212, 232, 220);
+  doc.setLineWidth(0.3);
+  doc.rect(margin, y, col, 14);
+  infoItems.forEach((item, i) => {
+    const x = margin + i * iw + iw/2;
+    doc.setFont('helvetica','normal'); doc.setFontSize(7.5);
+    setColor('#7a9988');
+    doc.text(item[0], x, y + 5.5, { align: 'center' });
+    doc.setFont('helvetica','bold'); doc.setFontSize(9.5);
+    setColor('#1a3a2a');
+    doc.text(item[1], x, y + 12, { align: 'center' });
+  });
+  y += 18;
+
+  // SECTION HEADER helper
+  const sectionHeader = (title, icon = '') => {
+    checkPage(14);
+    setFill('#e0f5eb');
+    doc.rect(margin, y, col, 9, 'F');
+    doc.setFont('helvetica','bold'); doc.setFontSize(9);
+    setColor('#1f4d35');
+    doc.text(title.toUpperCase(), margin + 4, y + 6.2);
+    y += 12;
+  };
+
+  // ROW helper
+  const row = (label, value, isLast = false) => {
+    checkPage(8);
+    doc.setFont('helvetica','normal'); doc.setFontSize(8.5);
+    setColor('#7a9988');
+    doc.text(label, margin + 2, y + 5);
+    doc.setFont('helvetica', value && value.length > 40 ? 'normal' : 'bold'); doc.setFontSize(8.5);
+    setColor('#0d2118');
+    const maxW = col - 60;
+    const lines = doc.splitTextToSize(String(value || '—'), maxW);
+    doc.text(lines, W - margin - 2, y + 5, { align: 'right' });
+    if (!isLast) {
+      doc.setDrawColor(220, 235, 225); doc.setLineWidth(0.2);
+      doc.line(margin, y + 8, W - margin, y + 8);
+    }
+    y += Math.max(8, lines.length * 5 + 4);
+  };
+
+  const ratingText = v => {
+    if (!v) return 'Not rated';
+    return `${v}/5 · ${['','Poor','Below Avg','Average','Good','Excellent'][v]}`;
+  };
+
+  // Summary
+  if (walk.summary) {
+    sectionHeader('Executive Summary');
+    checkPage(6);
+    doc.setFont('helvetica','normal'); doc.setFontSize(9);
+    setColor('#1a3a2a');
+    const lines = doc.splitTextToSize(walk.summary, col);
+    doc.text(lines, margin + 2, y);
+    y += lines.length * 5 + 4;
+    if (walk.followup) {
+      doc.setFont('helvetica','bold'); doc.setFontSize(8.5); setColor('#266040');
+      doc.text('Follow-Up Items:', margin + 2, y); y += 5;
+      doc.setFont('helvetica','normal'); setColor('#0d2118');
+      const fl = doc.splitTextToSize(walk.followup, col - 4);
+      doc.text(fl, margin + 4, y); y += fl.length * 5 + 4;
+    }
+    y += 2;
+  }
+
+  // Department
+  sectionHeader('Department Overview');
+  row('Cleanliness', ratingText(walk.cleanliness));
+  row('Signage & Pricing', ratingText(walk.signage));
+  row('Case Fullness', ratingText(walk.fullness));
+  row('Planogram Compliance', ratingText(walk.planogram));
+  row('Promo Execution', ratingText(walk.promo));
+  if (walk.deptNotes) row('Notes', walk.deptNotes);
+
+  // Quality
+  sectionHeader('Product Quality');
+  row('Wet Rack / Service Case', ratingText(walk.wet));
+  row('Berries', ratingText(walk.berries));
+  row('Tropical / Specialty', ratingText(walk.tropical));
+  row('Apples / Pears', ratingText(walk.apples));
+  row('Cut Fruit / Value-Added', ratingText(walk.cutfruit));
+  row('Organic Section', ratingText(walk.organic));
+  if (walk.dates) row('Date Code Compliance', walk.dates);
+  if (walk.qualityNotes) row('Quality Notes', walk.qualityNotes);
+
+  // Shrink
+  sectionHeader('Shrink & Waste');
+  row('Shrink Control Rating', ratingText(walk.shrink));
+  if (walk.shrinkLevel) row('Shrink Level', walk.shrinkLevel);
+  row('Banana Box Venting', walk.bananaLog ? 'Yes ✓' : 'No');
+  row('Recovery Area Clean', walk.recovery ? 'Yes ✓' : 'No');
+  row('Are Reworks Being Done', walk.markdown ? 'Yes ✓' : 'No');
+  row('Shrink Tracking Visible', walk.shrinkTrack ? 'Yes ✓' : 'No');
+  if (walk.shrinkNotes) row('Shrink Notes', walk.shrinkNotes);
+
+  // Temps
+  sectionHeader('Temperatures & Conditions');
+  row('Wet Rack Temp', walk.tempWet ? walk.tempWet + '°F' : '—');
+  row('Refrigerated Case Temp', walk.tempCase ? walk.tempCase + '°F' : '—');
+  row('Back Room / Cooler Temp', walk.tempCooler ? walk.tempCooler + '°F' : '—');
+  row('Floral Door Case Temp', walk.tempFloralDoor ? walk.tempFloralDoor + '°F' : '—');
+  row('Floral Low Profile Cut Case Temp', walk.tempFloralCut ? walk.tempFloralCut + '°F' : '—');
+  row('Misting System OK', walk.misting ? 'Yes ✓' : 'No');
+  row('Refrigeration OK', walk.refrigeration ? 'Yes ✓' : 'No');
+  if (walk.tempNotes) row('Temp Notes', walk.tempNotes);
+
+  // Team
+  sectionHeader('Team & Operations');
+  row('Team Engagement', ratingText(walk.team));
+  row('Coverage Adequate', walk.coverage ? 'Yes ✓' : 'No');
+  row('SOP Knowledge', walk.sop ? 'Yes ✓' : 'No');
+  row('FIFO Rotation', walk.rotation ? 'Yes ✓' : 'No');
+  if (walk.teamNotes) row('Team Notes', walk.teamNotes);
+  if (walk.actionItems) row('Action Items', walk.actionItems);
+
+  // Equipment
+  const pdfEqItems = [
+    {label: 'Floral Crates', status: walk.eqFloralCrates, notes: walk.eqFloralCratesNotes},
+    {label: 'Perimeter Shelving', status: walk.eqShelving, notes: walk.eqShelvingNotes},
+    {label: 'JSI Bins', status: walk.eqJsi, notes: walk.eqJsiNotes},
+    {label: 'European Tables', status: walk.eqEuro, notes: walk.eqEuroNotes},
+    {label: 'Miscellaneous', status: walk.eqMisc, notes: walk.eqMiscNotes},
+  ].filter(i => i.status || i.notes);
+  if (pdfEqItems.length) {
+    sectionHeader('Equipment Conditions');
+    pdfEqItems.forEach(item => {
+      row(item.label, item.status || '—');
+      if (item.notes) { checkPage(6); doc.setFont('helvetica','normal'); doc.setFontSize(8); setColor('#3d5c4a'); const nl = doc.splitTextToSize(item.notes, col - 4); doc.text(nl, margin + 6, y); y += nl.length * 4.5 + 3; }
+    });
+    // embed eq photos
+    const eqPhotoKeys = ['floral-crates','shelving','jsi','euro','misc'];
+    const eqLabels = {'floral-crates':'Floral Crates','shelving':'Shelving','jsi':'JSI Bins','euro':'European Tables','misc':'Misc'};
+    if (walk.eqPhotos) {
+      eqPhotoKeys.forEach(k => {
+        if (walk.eqPhotos[k]) {
+          checkPage(52);
+          doc.setFont('helvetica','bold'); doc.setFontSize(8); setColor('#3d5c4a');
+          doc.text(eqLabels[k], margin + 2, y); y += 5;
+          try { doc.addImage(walk.eqPhotos[k], 'JPEG', margin + 2, y, 60, 45, '', 'MEDIUM'); } catch(e) {}
+          y += 48;
+        }
+      });
+    }
+  }
+
+  // General walk notes
+  if (walk.walkNotes) {
+    sectionHeader('Walk Notes');
+    const wl = doc.splitTextToSize(walk.walkNotes, col);
+    checkPage(wl.length * 5 + 6);
+    doc.setFont('helvetica','normal'); doc.setFontSize(9); setColor('#1a3a2a');
+    doc.text(wl, margin + 2, y); y += wl.length * 5 + 6;
+  }
+
+  // Photos — embed up to 6
+  // Equipment card
+  const eqItems = [
+    {label: 'Floral Crates', status: walk.eqFloralCrates, notes: walk.eqFloralCratesNotes, photo: walk.eqPhotos && walk.eqPhotos['floral-crates']},
+    {label: 'Perimeter Shelving', status: walk.eqShelving, notes: walk.eqShelvingNotes, photo: walk.eqPhotos && walk.eqPhotos['shelving']},
+    {label: 'JSI Bins', status: walk.eqJsi, notes: walk.eqJsiNotes, photo: walk.eqPhotos && walk.eqPhotos['jsi']},
+    {label: 'European Tables', status: walk.eqEuro, notes: walk.eqEuroNotes, photo: walk.eqPhotos && walk.eqPhotos['euro']},
+    {label: 'Miscellaneous', status: walk.eqMisc, notes: walk.eqMiscNotes, photo: walk.eqPhotos && walk.eqPhotos['misc']},
+  ].filter(i => i.status || i.notes || i.photo);
+  if (eqItems.length) {
+    html += `<div class="detail-card"><div class="detail-card-title">Equipment Conditions</div>` +
+      eqItems.map(item => {
+        const s = item.status || '';
+        const badge = s.startsWith('✅') ? `<span class="rating-badge rb-green">${s}</span>` :
+                      s.startsWith('⚠️') ? `<span class="rating-badge rb-amber">${s}</span>` :
+                      s.startsWith('🔴') ? `<span class="rating-badge rb-red">${s}</span>` : '';
+        return `<div style="padding:12px 18px;border-bottom:1px solid var(--border)">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;flex-wrap:wrap">
+            <div style="font-weight:600;font-size:14px;color:var(--text-primary)">${item.label}</div>
+            ${badge}
+          </div>
+          ${item.notes ? `<p style="font-size:13px;color:var(--text-secondary);margin-top:4px;line-height:1.5">${item.notes}</p>` : ''}
+          ${item.photo ? `<img src="${item.photo}" style="width:100%;max-width:200px;border-radius:8px;margin-top:8px;object-fit:cover">` : ''}
+        </div>`;
+      }).join('') + `</div>`;
+  }
+
+  if (walk.photos && walk.photos.length) {
+    sectionHeader(`Photos (${walk.photos.length})`);
+    if (walk.photoNotes) {
+      const pl = doc.splitTextToSize(walk.photoNotes, col);
+      doc.setFont('helvetica','normal'); doc.setFontSize(8.5); setColor('#3d5c4a');
+      doc.text(pl, margin + 2, y); y += pl.length * 5 + 4;
+    }
+    const maxPhotos = Math.min(walk.photos.length, 6);
+    const imgW = (col - 8) / 3, imgH = imgW * 0.75;
+    for (let i = 0; i < maxPhotos; i++) {
+      const col3 = i % 3, rowI = Math.floor(i / 3);
+      if (i === 0 || (i === 3 && col3 === 0)) checkPage(imgH + 6);
+      const x = margin + col3 * (imgW + 4);
+      const yr = y + rowI * (imgH + 4);
+      try { doc.addImage(walk.photos[i], 'JPEG', x, yr, imgW, imgH, '', 'MEDIUM'); } catch(e) {}
+      if (i === maxPhotos - 1 || (i % 3 === 2)) { if (i % 3 !== 2) {} }
+    }
+    y += Math.ceil(maxPhotos / 3) * (imgH + 4) + 6;
+  }
+
+  // Footer on each page
+  const pageCount = doc.internal.getNumberOfPages();
+  for (let p = 1; p <= pageCount; p++) {
+    doc.setPage(p);
+    setFill('#1a3a2a');
+    doc.rect(0, 274, W, 10, 'F');
+    doc.setFont('helvetica','normal'); doc.setFontSize(7.5);
+    setColor('#7dd4a4');
+    doc.text('Publix Super Markets · Miami Division · Produce Department', margin, 280.5);
+    doc.text(`Page ${p} of ${pageCount}`, W - margin, 280.5, { align: 'right' });
+  }
+
+  // Generate filename and share
+  const fname = `StoreWalk_${walk.storeNum}_${walk.date}.pdf`;
+  const pdfBlob = doc.output('blob');
+  const pdfUrl = URL.createObjectURL(pdfBlob);
+
+  // Use Web Share API if available (iOS 15+), else open PDF
+  if (navigator.share && navigator.canShare) {
+    const file = new File([pdfBlob], fname, { type: 'application/pdf' });
+    if (navigator.canShare({ files: [file] })) {
+      navigator.share({ title: `Store Walk #${walk.storeNum}`, files: [file] })
+        .catch(() => window.open(pdfUrl, '_blank'));
+      return;
+    }
+  }
+  // Fallback: open in new tab / trigger download
+  const a = document.createElement('a');
+  a.href = pdfUrl; a.download = fname; a.click();
+}
+
+// ── INIT ──
+updateHome();
+</script>
+</body>
+</html>
