@@ -45,9 +45,10 @@
     --shadow-md: 0 4px 12px rgba(13,33,24,0.10), 0 2px 4px rgba(13,33,24,0.06);
     --shadow-lg: 0 8px 24px rgba(13,33,24,0.12), 0 4px 8px rgba(13,33,24,0.08);
   }
- 
+
   * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
- 
+  button, [onclick] { touch-action: manipulation; }
+
   body {
     font-family: 'DM Sans', -apple-system, sans-serif;
     background: var(--green-950);
@@ -56,25 +57,25 @@
     min-height: -webkit-fill-available;
     overflow-x: hidden;
   }
- 
+
   /* ── APP SHELL ── */
   #app { display: flex; flex-direction: column; min-height: 100vh; min-height: -webkit-fill-available; }
- 
+
   /* ── VIEWS ── */
   .view { display: none; flex-direction: column; min-height: 100vh; min-height: -webkit-fill-available; }
   .view.active { display: flex; }
- 
+
   /* ── HOME VIEW ── */
   #view-home {
     background: linear-gradient(160deg, var(--green-950) 0%, var(--green-900) 45%, var(--green-800) 100%);
     padding: env(safe-area-inset-top, 20px) 0 calc(env(safe-area-inset-bottom,0px) + 20px);
   }
- 
+
   .home-header {
     padding: 32px 24px 20px;
     text-align: center;
   }
- 
+
   .home-badge {
     display: inline-flex; align-items: center; gap: 6px;
     background: rgba(255,255,255,0.08);
@@ -83,35 +84,35 @@
     font-size: 11px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase;
     padding: 5px 12px; border-radius: 100px; margin-bottom: 16px;
   }
- 
+
   .home-badge::before { content: ''; width: 6px; height: 6px; background: var(--green-400); border-radius: 50%; }
- 
+
   .home-title {
     font-family: 'DM Serif Display', serif;
     font-size: 38px; line-height: 1.1;
     color: #ffffff; margin-bottom: 8px;
   }
- 
+
   .home-title span { color: var(--green-400); font-style: italic; }
- 
+
   .home-sub {
     font-size: 14px; color: rgba(255,255,255,0.5); font-weight: 300;
   }
- 
+
   .home-stats {
     display: grid; grid-template-columns: 1fr 1fr;
     gap: 12px; margin: 20px 24px;
   }
- 
+
   .stat-card {
     background: rgba(255,255,255,0.06);
     border: 1px solid rgba(255,255,255,0.1);
     border-radius: var(--radius-lg); padding: 16px;
   }
- 
+
   .stat-num { font-size: 28px; font-weight: 600; color: #fff; line-height: 1; }
   .stat-lbl { font-size: 12px; color: rgba(255,255,255,0.45); margin-top: 4px; }
- 
+
   .home-cta {
     margin: 8px 24px 20px;
     background: var(--green-500);
@@ -120,22 +121,26 @@
     font-family: 'DM Sans', sans-serif; font-size: 16px; font-weight: 600;
     display: flex; align-items: center; justify-content: center; gap: 10px;
     cursor: pointer; box-shadow: 0 4px 20px rgba(58,152,98,0.4);
-    transition: transform 0.15s, box-shadow 0.15s;
+    transition: opacity 0.15s;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none; -webkit-user-select: none;
+    min-height: 56px;
   }
- 
-  .home-cta:active { transform: scale(0.97); box-shadow: 0 2px 10px rgba(58,152,98,0.3); }
- 
+
+  .home-cta:active { opacity: 0.85; }
+
   .home-cta svg { width: 22px; height: 22px; }
- 
+
   .walks-section { padding: 0 24px; flex: 1; }
- 
+
   .section-header {
     display: flex; justify-content: space-between; align-items: center;
     margin-bottom: 14px;
   }
- 
+
   .section-title { font-size: 13px; font-weight: 500; color: rgba(255,255,255,0.4); letter-spacing: 0.06em; text-transform: uppercase; }
- 
+
   .walk-card {
     background: rgba(255,255,255,0.07);
     border: 1px solid rgba(255,255,255,0.1);
@@ -144,73 +149,77 @@
     display: flex; align-items: center; gap: 14px;
     transition: background 0.15s;
   }
- 
+
   .walk-card:active { background: rgba(255,255,255,0.12); }
- 
+
   .walk-card-icon {
     width: 42px; height: 42px; border-radius: var(--radius-md);
     background: rgba(77,184,122,0.2); display: flex; align-items: center; justify-content: center;
     flex-shrink: 0;
   }
- 
+
   .walk-card-icon svg { width: 20px; height: 20px; color: var(--green-400); }
- 
+
   .walk-card-body { flex: 1; min-width: 0; }
   .walk-card-store { font-size: 15px; font-weight: 600; color: #fff; }
   .walk-card-meta { font-size: 12px; color: rgba(255,255,255,0.4); margin-top: 2px; }
- 
+
   .walk-card-score {
     font-size: 20px; font-weight: 700; flex-shrink: 0;
     color: var(--green-400);
   }
- 
+
   .walk-card-score.score-warn { color: var(--amber-400); }
   .walk-card-score.score-bad { color: #e87373; }
- 
+
   .empty-state {
     text-align: center; padding: 40px 20px;
     color: rgba(255,255,255,0.3); font-size: 14px;
   }
- 
+
   .empty-icon { font-size: 48px; margin-bottom: 12px; opacity: 0.4; }
- 
+
   /* ── FORM VIEW ── */
   #view-form {
     background: var(--surface-2);
     padding-top: env(safe-area-inset-top, 0px);
   }
- 
+
   .form-nav {
     background: var(--green-900);
     display: flex; align-items: center; justify-content: space-between;
     padding: 14px 20px;
     position: sticky; top: 0; z-index: 100;
   }
- 
+
   .nav-btn {
     background: rgba(255,255,255,0.1); border: none;
     color: #fff; border-radius: var(--radius-md);
-    padding: 8px 14px; font-family: 'DM Sans', sans-serif;
-    font-size: 14px; font-weight: 500; cursor: pointer;
+    padding: 10px 18px; font-family: 'DM Sans', sans-serif;
+    font-size: 15px; font-weight: 500; cursor: pointer;
     transition: background 0.15s;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none; -webkit-user-select: none;
+    min-height: 44px;
   }
- 
+
   .nav-btn:active { background: rgba(255,255,255,0.18); }
   .nav-btn.primary { background: var(--green-500); }
- 
+
   .form-nav-title { font-family: 'DM Serif Display', serif; font-size: 18px; color: #fff; }
- 
+
   /* Progress bar */
   .progress-bar {
     height: 3px; background: rgba(255,255,255,0.1);
     position: sticky; top: 53px; z-index: 99;
   }
- 
+
   .progress-fill {
     height: 100%; background: var(--green-400);
     transition: width 0.4s cubic-bezier(0.4,0,0.2,1);
   }
- 
+
   /* Section tabs */
   .section-tabs {
     display: flex; overflow-x: auto; gap: 6px;
@@ -219,9 +228,9 @@
     -ms-overflow-style: none; scrollbar-width: none;
     position: sticky; top: 56px; z-index: 98;
   }
- 
+
   .section-tabs::-webkit-scrollbar { display: none; }
- 
+
   .section-tab {
     flex-shrink: 0; padding: 7px 14px;
     border-radius: 100px;
@@ -230,18 +239,18 @@
     cursor: pointer; white-space: nowrap;
     transition: all 0.2s; scroll-snap-align: start;
   }
- 
+
   .section-tab.active {
     background: var(--green-500); border-color: var(--green-500);
     color: #fff;
   }
- 
+
   /* Form content */
   .form-body { flex: 1; overflow-y: auto; padding-bottom: calc(env(safe-area-inset-bottom,0px) + 100px); }
- 
+
   .form-section { display: none; }
   .form-section.active { display: block; }
- 
+
   .form-card {
     background: var(--surface);
     border: 1px solid var(--border);
@@ -250,38 +259,38 @@
     overflow: hidden;
     box-shadow: var(--shadow-sm);
   }
- 
+
   .form-card-header {
     padding: 16px 18px 12px;
     border-bottom: 1px solid var(--border);
     display: flex; align-items: center; gap: 10px;
   }
- 
+
   .section-icon {
     width: 34px; height: 34px; border-radius: var(--radius-md);
     background: var(--green-100); display: flex; align-items: center; justify-content: center;
     flex-shrink: 0;
   }
- 
+
   .section-icon svg { width: 18px; height: 18px; color: var(--green-700); }
- 
+
   .form-card-title { font-family: 'DM Serif Display', serif; font-size: 17px; color: var(--text-primary); }
   .form-card-sub { font-size: 12px; color: var(--text-muted); margin-top: 1px; }
- 
+
   /* Field rows */
   .field-row {
     padding: 14px 18px;
     border-bottom: 1px solid var(--border);
   }
- 
+
   .field-row:last-child { border-bottom: none; }
- 
+
   .field-label {
     font-size: 12px; font-weight: 600; color: var(--text-secondary);
     text-transform: uppercase; letter-spacing: 0.05em;
     margin-bottom: 6px; display: block;
   }
- 
+
   .field-input {
     width: 100%; border: 1.5px solid var(--border);
     border-radius: var(--radius-md); padding: 10px 13px;
@@ -290,72 +299,72 @@
     transition: border-color 0.2s;
     -webkit-appearance: none;
   }
- 
+
   .field-input:focus { border-color: var(--green-500); background: #fff; }
- 
+
   textarea.field-input { resize: none; min-height: 80px; line-height: 1.5; }
- 
+
   /* Rating row */
   .rating-row {
     display: flex; gap: 6px; margin-top: 6px;
   }
- 
+
   .rating-btn {
     flex: 1; padding: 10px 4px; border-radius: var(--radius-md);
     border: 1.5px solid var(--border); background: var(--surface-2);
     font-size: 13px; font-weight: 600; cursor: pointer;
     transition: all 0.15s; color: var(--text-muted); text-align: center;
   }
- 
+
   .rating-btn[data-v="1"].sel, .rating-btn[data-v="2"].sel { background: var(--red-100); border-color: var(--red-500); color: var(--red-500); }
   .rating-btn[data-v="3"].sel { background: var(--amber-100); border-color: var(--amber-600); color: var(--amber-600); }
   .rating-btn[data-v="4"].sel, .rating-btn[data-v="5"].sel { background: var(--green-100); border-color: var(--green-600); color: var(--green-700); }
- 
+
   /* Toggle switch */
   .toggle-row {
     display: flex; align-items: center; justify-content: space-between;
     padding: 14px 18px; border-bottom: 1px solid var(--border);
   }
- 
+
   .toggle-row:last-child { border-bottom: none; }
   .toggle-label { font-size: 14px; color: var(--text-primary); font-weight: 500; }
   .toggle-sub { font-size: 12px; color: var(--text-muted); }
- 
+
   .toggle {
     position: relative; width: 50px; height: 28px; flex-shrink: 0;
   }
- 
+
   .toggle input { opacity: 0; width: 0; height: 0; position: absolute; }
- 
+
   .toggle-track {
     position: absolute; inset: 0; border-radius: 100px;
     background: var(--border-strong); cursor: pointer; transition: background 0.25s;
   }
- 
+
   .toggle input:checked + .toggle-track { background: var(--green-500); }
- 
+
   .toggle-thumb {
     position: absolute; top: 3px; left: 3px;
     width: 22px; height: 22px; border-radius: 50%;
     background: #fff; box-shadow: var(--shadow-sm);
     transition: transform 0.25s; pointer-events: none;
   }
- 
+
   .toggle input:checked ~ .toggle-thumb { transform: translateX(22px); }
- 
+
   /* Photo upload */
   .photo-grid {
     display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
     padding: 14px 18px;
   }
- 
+
   .photo-thumb {
     aspect-ratio: 1; border-radius: var(--radius-md); overflow: hidden;
     position: relative; cursor: pointer;
   }
- 
+
   .photo-thumb img { width: 100%; height: 100%; object-fit: cover; }
- 
+
   .photo-remove {
     position: absolute; top: 4px; right: 4px;
     width: 22px; height: 22px; border-radius: 50%;
@@ -363,7 +372,7 @@
     display: flex; align-items: center; justify-content: center; color: #fff;
     font-size: 14px; line-height: 1;
   }
- 
+
   .photo-add {
     aspect-ratio: 1; border-radius: var(--radius-md);
     border: 2px dashed var(--border-strong); background: var(--surface-2);
@@ -371,36 +380,36 @@
     cursor: pointer; color: var(--text-muted); font-size: 11px; gap: 4px;
     transition: border-color 0.2s, background 0.2s;
   }
- 
+
   .photo-add:active { background: var(--green-100); border-color: var(--green-500); }
   .photo-add svg { width: 22px; height: 22px; }
- 
+
   /* Checklist */
   .check-item {
     display: flex; align-items: flex-start; gap: 12px;
     padding: 13px 18px; border-bottom: 1px solid var(--border);
     cursor: pointer;
   }
- 
+
   .check-item:last-child { border-bottom: none; }
- 
+
   .check-box {
     width: 22px; height: 22px; border-radius: 6px;
     border: 2px solid var(--border-strong); background: var(--surface-2);
     flex-shrink: 0; display: flex; align-items: center; justify-content: center;
     transition: all 0.15s; margin-top: 1px;
   }
- 
+
   .check-item.checked .check-box {
     background: var(--green-500); border-color: var(--green-500);
   }
- 
+
   .check-tick { display: none; }
   .check-item.checked .check-tick { display: block; }
- 
+
   .check-text { font-size: 14px; color: var(--text-primary); line-height: 1.4; }
   .check-item.checked .check-text { color: var(--text-muted); text-decoration: line-through; }
- 
+
   /* Score summary */
   .score-banner {
     margin: 14px 16px;
@@ -409,7 +418,7 @@
     padding: 20px;
     display: flex; align-items: center; gap: 16px;
   }
- 
+
   .score-circle {
     width: 70px; height: 70px; border-radius: 50%;
     background: rgba(77,184,122,0.2);
@@ -417,107 +426,116 @@
     display: flex; align-items: center; justify-content: center;
     flex-shrink: 0;
   }
- 
+
   .score-num { font-size: 28px; font-weight: 700; color: var(--green-400); }
   .score-max { font-size: 14px; color: rgba(255,255,255,0.4); }
   .score-label { font-size: 20px; font-family: 'DM Serif Display', serif; color: #fff; }
   .score-sub { font-size: 13px; color: rgba(255,255,255,0.5); margin-top: 2px; }
- 
+
   /* Bottom action bar */
   .form-actions {
-    position: fixed; bottom: 0; left: 0; right: 0;
+    position: sticky; bottom: 0; left: 0; right: 0;
     background: var(--surface);
     border-top: 1px solid var(--border);
-    padding: 12px 16px calc(env(safe-area-inset-bottom,0px) + 12px);
+    padding: 14px 16px calc(env(safe-area-inset-bottom,0px) + 14px);
     display: flex; gap: 10px; z-index: 200;
+    /* iOS Safari fix: touch-action prevents zoom misfire on fixed bars */
+    touch-action: manipulation;
+    -webkit-transform: translateZ(0);
+    transform: translateZ(0);
   }
- 
+
   .action-btn {
-    flex: 1; padding: 14px; border-radius: var(--radius-lg);
-    font-family: 'DM Sans', sans-serif; font-size: 15px; font-weight: 600;
-    border: none; cursor: pointer; transition: all 0.15s;
+    flex: 1; padding: 16px; border-radius: var(--radius-lg);
+    font-family: 'DM Sans', sans-serif; font-size: 16px; font-weight: 600;
+    border: none; cursor: pointer; transition: background 0.15s;
+    /* Critical iOS fix: prevents double-tap zoom treating button as zoom target */
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none; -webkit-user-select: none;
+    min-height: 52px;
   }
- 
+
   .action-btn:active { transform: scale(0.97); }
   .action-btn.secondary { background: var(--surface-2); color: var(--text-secondary); border: 1.5px solid var(--border); }
   .action-btn.primary { background: var(--green-600); color: #fff; box-shadow: 0 4px 14px rgba(30,100,60,0.3); }
- 
+
   /* ── DETAIL VIEW ── */
   #view-detail {
     background: var(--surface-2);
     padding-top: env(safe-area-inset-top, 0px);
   }
- 
+
   .detail-hero {
     background: var(--green-900);
     padding: 16px 20px 24px;
   }
- 
+
   .detail-nav {
     display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;
   }
- 
+
   .icon-btn {
     width: 38px; height: 38px; border-radius: var(--radius-md);
     background: rgba(255,255,255,0.1); border: none; cursor: pointer;
     display: flex; align-items: center; justify-content: center; color: #fff;
   }
- 
+
   .detail-store { font-family: 'DM Serif Display', serif; font-size: 26px; color: #fff; }
   .detail-date { font-size: 13px; color: rgba(255,255,255,0.5); margin-top: 2px; }
- 
+
   .detail-score-row {
     display: flex; align-items: center; gap: 8px; margin-top: 12px;
   }
- 
+
   .detail-score {
     font-size: 42px; font-weight: 700; color: var(--green-400);
     font-family: 'DM Serif Display', serif;
   }
- 
+
   .detail-score-info { }
   .detail-grade { font-size: 18px; font-weight: 600; color: #fff; }
   .detail-grade-sub { font-size: 12px; color: rgba(255,255,255,0.45); }
- 
+
   .detail-body { overflow-y: auto; padding-bottom: calc(env(safe-area-inset-bottom,0px) + 100px); }
- 
+
   .detail-card {
     background: var(--surface); border: 1px solid var(--border);
     border-radius: var(--radius-xl); margin: 14px 16px;
     overflow: hidden; box-shadow: var(--shadow-sm);
   }
- 
+
   .detail-card-title {
     padding: 14px 18px; border-bottom: 1px solid var(--border);
     font-weight: 600; font-size: 14px; color: var(--text-secondary);
     text-transform: uppercase; letter-spacing: 0.05em;
     display: flex; align-items: center; gap: 8px;
   }
- 
+
   .detail-card-title svg { width: 16px; height: 16px; }
- 
+
   .detail-row {
     display: flex; justify-content: space-between; align-items: flex-start;
     padding: 12px 18px; border-bottom: 1px solid var(--border);
   }
- 
+
   .detail-row:last-child { border-bottom: none; }
- 
+
   .detail-row-label { font-size: 13px; color: var(--text-muted); margin-bottom: 2px; }
   .detail-row-val { font-size: 15px; color: var(--text-primary); font-weight: 500; text-align: right; max-width: 60%; }
- 
+
   .rating-badge {
     display: inline-block; padding: 4px 12px; border-radius: 100px;
     font-size: 13px; font-weight: 600;
   }
- 
+
   .rb-green { background: var(--green-100); color: var(--green-700); }
   .rb-amber { background: var(--amber-100); color: var(--amber-600); }
   .rb-red { background: var(--red-100); color: var(--red-500); }
- 
+
   .photo-strip { display: flex; gap: 8px; padding: 14px 18px; overflow-x: auto; }
   .photo-strip img { width: 90px; height: 90px; object-fit: cover; border-radius: var(--radius-md); flex-shrink: 0; }
- 
+
   .share-bar {
     position: fixed; bottom: 0; left: 0; right: 0;
     background: var(--surface);
@@ -525,25 +543,29 @@
     padding: 12px 16px calc(env(safe-area-inset-bottom,0px) + 12px);
     display: flex; gap: 10px; z-index: 200;
   }
- 
+
   .share-btn {
-    flex: 1; padding: 14px; border-radius: var(--radius-lg);
+    flex: 1; padding: 16px; border-radius: var(--radius-lg);
     font-family: 'DM Sans', sans-serif; font-size: 15px; font-weight: 600;
-    border: none; cursor: pointer; transition: all 0.15s;
+    border: none; cursor: pointer; transition: background 0.15s;
     display: flex; align-items: center; justify-content: center; gap: 8px;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none; -webkit-user-select: none;
+    min-height: 52px;
   }
- 
-  .share-btn:active { transform: scale(0.97); }
+
+  .share-btn:active { opacity: 0.85; }
   .share-btn.pdf { background: var(--green-600); color: #fff; box-shadow: 0 4px 14px rgba(30,100,60,0.3); }
   .share-btn.del { background: var(--surface-2); color: var(--red-500); border: 1.5px solid var(--border); }
- 
+
   /* ── UTILITY ── */
   .hidden { display: none !important; }
- 
+
   input[type="date"]::-webkit-calendar-picker-indicator { opacity: 0.5; }
- 
+
   select.field-input { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24'%3E%3Cpath fill='%237a9988' d='M7 10l5 5 5-5z'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 12px center; padding-right: 36px; }
- 
+
   @media (min-width: 600px) {
     .home-stats { grid-template-columns: repeat(4, 1fr); }
     .form-card { margin: 14px 24px; }
@@ -553,7 +575,7 @@
 </head>
 <body>
 <div id="app">
- 
+
 <!-- ══════════════════════ HOME VIEW ══════════════════════ -->
 <div id="view-home" class="view active">
   <div class="home-header">
@@ -565,7 +587,7 @@
       <span id="sync-text">Loading walks...</span>
     </div>
   </div>
- 
+
   <div class="home-stats">
     <div class="stat-card">
       <div class="stat-num" id="stat-total">0</div>
@@ -584,14 +606,14 @@
       <div class="stat-lbl">Stores Visited</div>
     </div>
   </div>
- 
+
   <button class="home-cta" onclick="startNewWalk()">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
       <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/>
     </svg>
     Start New Store Walk
   </button>
- 
+
   <div class="walks-section">
     <div class="section-header">
       <span class="section-title">Recent Walks</span>
@@ -604,7 +626,7 @@
     </div>
   </div>
 </div>
- 
+
 <!-- ══════════════════════ FORM VIEW ══════════════════════ -->
 <div id="view-form" class="view">
   <div class="form-nav">
@@ -613,7 +635,7 @@
     <button class="nav-btn primary" onclick="saveWalk()">Save</button>
   </div>
   <div class="progress-bar"><div class="progress-fill" id="form-progress" style="width:14%"></div></div>
- 
+
   <div class="section-tabs" id="section-tabs">
     <button class="section-tab active" onclick="goSection(0)">Info</button>
     <button class="section-tab" onclick="goSection(1)">Department</button>
@@ -625,9 +647,9 @@
     <button class="section-tab" onclick="goSection(7)">Photos</button>
     <button class="section-tab" onclick="goSection(8)">Summary</button>
   </div>
- 
+
   <div class="form-body" id="form-body">
- 
+
     <!-- SECTION 0: STORE INFO -->
     <div class="form-section active" id="sec-0">
       <div class="form-card">
@@ -697,7 +719,7 @@
         </div>
       </div>
     </div>
- 
+
     <!-- SECTION 1: DEPARTMENT OVERVIEW -->
     <div class="form-section" id="sec-1">
       <div class="form-card">
@@ -771,7 +793,7 @@
         </div>
       </div>
     </div>
- 
+
     <!-- SECTION 2: QUALITY -->
     <div class="form-section" id="sec-2">
       <div class="form-card">
@@ -865,7 +887,7 @@
         </div>
       </div>
     </div>
- 
+
     <!-- SECTION 3: SHRINK -->
     <div class="form-section" id="sec-3">
       <div class="form-card">
@@ -889,7 +911,7 @@
           </div>
           <input type="hidden" id="f-shrink" value="">
         </div>
- 
+
         <div class="toggle-row">
           <div><div class="toggle-label">Banana Box Venting</div><div class="toggle-sub">Boxes vented properly for ripening</div></div>
           <label class="toggle"><input type="checkbox" id="f-banana-log"><span class="toggle-track"></span><span class="toggle-thumb"></span></label>
@@ -922,7 +944,7 @@
         </div>
       </div>
     </div>
- 
+
     <!-- SECTION 4: TEMP / CONDITIONS -->
     <div class="form-section" id="sec-4">
       <div class="form-card">
@@ -969,7 +991,7 @@
         </div>
       </div>
     </div>
- 
+
     <!-- SECTION 5: TEAM -->
     <div class="form-section" id="sec-5">
       <div class="form-card">
@@ -1015,7 +1037,7 @@
         </div>
       </div>
     </div>
- 
+
     <!-- SECTION 6: EQUIPMENT CONDITIONS -->
     <div class="form-section" id="sec-6">
       <div class="form-card">
@@ -1028,7 +1050,7 @@
             <div class="form-card-sub">Flag items needing replacement or repair</div>
           </div>
         </div>
- 
+
         <!-- Floral Crates -->
         <div class="field-row">
           <label class="field-label">Floral Crates</label>
@@ -1052,7 +1074,7 @@
             </div>
           </div>
         </div>
- 
+
         <!-- Perimeter Shelving -->
         <div class="field-row">
           <label class="field-label">Perimeter Shelving</label>
@@ -1076,7 +1098,7 @@
             </div>
           </div>
         </div>
- 
+
         <!-- JSI Bins -->
         <div class="field-row">
           <label class="field-label">JSI Bins</label>
@@ -1100,7 +1122,7 @@
             </div>
           </div>
         </div>
- 
+
         <!-- European Tables -->
         <div class="field-row">
           <label class="field-label">Produce European Tables</label>
@@ -1124,7 +1146,7 @@
             </div>
           </div>
         </div>
- 
+
         <!-- Miscellaneous -->
         <div class="field-row">
           <label class="field-label">Miscellaneous Equipment</label>
@@ -1148,11 +1170,11 @@
             </div>
           </div>
         </div>
- 
+
       </div>
       <input type="file" id="eq-photo-input" accept="image/*" style="display:none" onchange="handleEqPhoto(event)">
     </div>
- 
+
     <!-- SECTION 7: PHOTOS (was 6) -->
     <div class="form-section" id="sec-7">
       <div class="form-card">
@@ -1178,7 +1200,7 @@
         </div>
       </div>
     </div>
- 
+
     <!-- SECTION 7: SUMMARY -->
     <div class="form-section" id="sec-8">
       <div class="score-banner" id="score-banner">
@@ -1188,7 +1210,7 @@
           <div class="score-sub" id="calc-sub">Rate all categories above</div>
         </div>
       </div>
- 
+
       <div class="form-card">
         <div class="form-card-header">
           <div class="section-icon">
@@ -1224,7 +1246,7 @@
           <span class="check-text">Follow-up date / next steps set</span>
         </div>
       </div>
- 
+
       <div class="form-card">
         <div class="form-card-header">
           <div class="section-icon">
@@ -1245,15 +1267,15 @@
         </div>
       </div>
     </div>
- 
+
   </div>
- 
+
   <div class="form-actions">
     <button class="action-btn secondary" onclick="prevSection()">← Back</button>
     <button class="action-btn primary" id="next-btn" onclick="nextSection()">Next →</button>
   </div>
 </div>
- 
+
 <!-- ══════════════════════ DETAIL VIEW ══════════════════════ -->
 <div id="view-detail" class="view">
   <div class="detail-hero">
@@ -1275,11 +1297,11 @@
       </div>
     </div>
   </div>
- 
+
   <div class="detail-body" id="detail-body">
     <!-- filled by JS -->
   </div>
- 
+
   <div class="share-bar">
     <button class="share-btn del" onclick="deleteCurrentWalk()">
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4h6v2"/></svg>
@@ -1291,9 +1313,9 @@
     </button>
   </div>
 </div>
- 
+
 </div>
- 
+
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script>
 // ── STATE ──
@@ -1306,36 +1328,36 @@ let currentEqPhotoTarget = null;
 let currentWalkId = null;
 let currentSection = 0;
 const TOTAL_SECTIONS = 10;
- 
+
 // ── VIEW NAVIGATION ──
 function showView(name) {
   document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
   document.getElementById('view-' + name).classList.add('active');
   window.scrollTo(0,0);
 }
- 
+
 // ── HOME ──
 function updateHome() {
   const list = document.getElementById('walks-list');
   const now = new Date();
   const weekStart = new Date(now); weekStart.setDate(now.getDate() - 7);
- 
+
   document.getElementById('stat-total').textContent = walks.length;
- 
+
   const thisWeek = walks.filter(w => new Date(w.date) >= weekStart).length;
   document.getElementById('stat-this-week').textContent = thisWeek;
- 
+
   const scores = walks.filter(w => w.score > 0).map(w => w.score);
   document.getElementById('stat-avg').textContent = scores.length ? Math.round(scores.reduce((a,b)=>a+b,0)/scores.length) : '—';
- 
+
   const storeNums = new Set(walks.map(w => w.storeNum).filter(Boolean));
   document.getElementById('stat-stores').textContent = storeNums.size;
- 
+
   if (!walks.length) {
     list.innerHTML = '<div class="empty-state"><div class="empty-icon">🥦</div><p>No walks captured yet.<br>Tap above to start your first.</p></div>';
     return;
   }
- 
+
   const sorted = [...walks].sort((a,b) => new Date(b.date) - new Date(a.date));
   list.innerHTML = sorted.map(w => {
     const sc = w.score;
@@ -1351,13 +1373,13 @@ function updateHome() {
     </div>`;
   }).join('');
 }
- 
+
 function formatDate(d) {
   if (!d) return '—';
   const dt = new Date(d + 'T12:00:00');
   return dt.toLocaleDateString('en-US', { month:'short', day:'numeric', year:'numeric' });
 }
- 
+
 // ── NEW WALK ──
 function startNewWalk() {
   resetForm();
@@ -1371,7 +1393,7 @@ function startNewWalk() {
   document.getElementById('f-rc').value = 'José Rivera';
   showView('form');
 }
- 
+
 function resetForm() {
   photos = [];
   currentSection = 0;
@@ -1403,7 +1425,7 @@ function resetForm() {
     Add Photo
   </div>`;
 }
- 
+
 // ── FORM NAVIGATION ──
 function goSection(idx) {
   document.querySelectorAll('.form-section').forEach((s,i) => s.classList.toggle('active', i === idx));
@@ -1420,14 +1442,14 @@ function goSection(idx) {
   if (tab) tab.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
   document.getElementById('form-body').scrollTo(0, 0);
 }
- 
+
 function nextSection() { if (currentSection < TOTAL_SECTIONS - 1) goSection(currentSection + 1); }
 function prevSection() { if (currentSection > 0) goSection(currentSection - 1); }
- 
+
 function confirmCancel() {
   if (confirm('Discard this walk? All unsaved data will be lost.')) showView('home');
 }
- 
+
 // ── RATINGS ──
 function setRating(btn) {
   const field = btn.dataset.field;
@@ -1436,26 +1458,67 @@ function setRating(btn) {
   btn.classList.add('sel');
   document.getElementById(field).value = val;
 }
- 
+
 // ── TOGGLES ──
 function toggleCheck(el) { el.classList.toggle('checked'); }
- 
+
 // ── PHOTOS ──
 function addPhoto() { document.getElementById('photo-input').click(); }
- 
-function handlePhotos(e) {
-  const files = Array.from(e.target.files);
-  files.forEach(file => {
+
+// ── PHOTO COMPRESSION ──
+// Resizes and compresses any photo to max 1200px wide, JPEG quality 0.72
+// Reduces a 10MB portrait iPhone photo to ~180-250KB — safe for storage and PDF
+function compressPhoto(file, maxW, maxH, quality) {
+  maxW = maxW || 1200; maxH = maxH || 1200; quality = quality || 0.72;
+  return new Promise((resolve) => {
     const reader = new FileReader();
     reader.onload = ev => {
-      photos.push(ev.target.result);
-      renderPhotos();
+      const img = new Image();
+      img.onload = () => {
+        let w = img.width, h = img.height;
+        if (w > maxW || h > maxH) {
+          const ratio = Math.min(maxW / w, maxH / h);
+          w = Math.round(w * ratio);
+          h = Math.round(h * ratio);
+        }
+        const canvas = document.createElement('canvas');
+        canvas.width = w; canvas.height = h;
+        const ctx = canvas.getContext('2d');
+        // White background for portrait mode transparency
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, w, h);
+        ctx.drawImage(img, 0, 0, w, h);
+        resolve(canvas.toDataURL('image/jpeg', quality));
+      };
+      img.src = ev.target.result;
     };
     reader.readAsDataURL(file);
   });
+}
+
+function handlePhotos(e) {
+  const files = Array.from(e.target.files);
+  // Show loading indicator
+  const grid = document.getElementById('photo-grid');
+  const loadingDiv = document.createElement('div');
+  loadingDiv.id = 'photo-loading';
+  loadingDiv.style.cssText = 'grid-column:1/-1;padding:12px;text-align:center;font-size:13px;color:var(--text-muted)';
+  loadingDiv.textContent = 'Compressing photos...';
+  grid.appendChild(loadingDiv);
+
+  let processed = 0;
+  files.forEach(file => {
+    compressPhoto(file).then(compressed => {
+      photos.push(compressed);
+      processed++;
+      if (processed === files.length) {
+        renderPhotos();
+      }
+    });
+  });
   e.target.value = '';
 }
- 
+
 function renderPhotos() {
   equipmentPhotos = {};
   ['floral-crates','shelving','jsi','euro','misc'].forEach(k => {
@@ -1473,9 +1536,9 @@ function renderPhotos() {
     Add Photo
   </div>`;
 }
- 
+
 function removePhoto(i) { photos.splice(i, 1); renderPhotos(); }
- 
+
 // ── SCORE ──
 function computeScore() {
   const ratingFields = ['f-cleanliness','f-signage','f-fullness','f-planogram','f-promo','f-wet','f-berries','f-tropical','f-apples','f-cutfruit','f-organic','f-shrink','f-team'];
@@ -1487,7 +1550,7 @@ function computeScore() {
   if (count === 0) return 0;
   return Math.round((total / (count * 5)) * 100);
 }
- 
+
 function updateScore() {
   const score = computeScore();
   const el = document.getElementById('calc-score');
@@ -1501,7 +1564,7 @@ function updateScore() {
   else if (score >= 60) { gradeEl.textContent = 'Below Standards'; subEl.textContent = 'Needs attention'; }
   else { gradeEl.textContent = 'Unsatisfactory'; subEl.textContent = 'Immediate action required'; }
 }
- 
+
 function gradeFromScore(s) {
   if (s >= 90) return { grade: 'Outstanding', sub: 'Exceptional execution' };
   if (s >= 80) return { grade: 'Exceeds Standards', sub: 'Strong performance' };
@@ -1510,32 +1573,34 @@ function gradeFromScore(s) {
   if (s > 0)   return { grade: 'Unsatisfactory', sub: 'Immediate action required' };
   return { grade: '—', sub: 'Not rated' };
 }
- 
+
 // ── EQUIPMENT PHOTOS ──
 function addEqPhoto(key) {
   currentEqPhotoTarget = key;
   document.getElementById('eq-photo-input').click();
 }
- 
+
 function handleEqPhoto(e) {
   const file = e.target.files[0];
   if (!file || !currentEqPhotoTarget) return;
-  const reader = new FileReader();
-  reader.onload = ev => {
-    equipmentPhotos[currentEqPhotoTarget] = ev.target.result;
-    const thumb = document.getElementById('eq-thumb-' + currentEqPhotoTarget);
+  const target = currentEqPhotoTarget;
+  const thumb = document.getElementById('eq-thumb-' + target);
+  if (thumb) {
+    thumb.innerHTML = '<span style="font-size:10px;color:var(--text-muted)">Processing...</span>';
+  }
+  compressPhoto(file, 1200, 1200, 0.72).then(compressed => {
+    equipmentPhotos[target] = compressed;
     if (thumb) {
       thumb.style.border = '2px solid var(--green-500)';
       thumb.style.padding = '0';
       thumb.style.overflow = 'hidden';
-      thumb.innerHTML = `<img src="${ev.target.result}" style="width:100%;height:100%;object-fit:cover;border-radius:8px"><div onclick="removeEqPhoto('${currentEqPhotoTarget}');event.stopPropagation()" style="position:absolute;top:3px;right:3px;width:18px;height:18px;border-radius:50%;background:rgba(0,0,0,0.6);color:#fff;font-size:12px;display:flex;align-items:center;justify-content:center;cursor:pointer">×</div>`;
       thumb.style.position = 'relative';
+      thumb.innerHTML = `<img src="${compressed}" style="width:100%;height:100%;object-fit:cover;border-radius:8px"><div onclick="removeEqPhoto('${target}');event.stopPropagation()" style="position:absolute;top:3px;right:3px;width:18px;height:18px;border-radius:50%;background:rgba(0,0,0,0.6);color:#fff;font-size:12px;display:flex;align-items:center;justify-content:center;cursor:pointer">×</div>`;
     }
-  };
-  reader.readAsDataURL(file);
+  });
   e.target.value = '';
 }
- 
+
 function removeEqPhoto(key) {
   delete equipmentPhotos[key];
   const thumb = document.getElementById('eq-thumb-' + key);
@@ -1545,12 +1610,26 @@ function removeEqPhoto(key) {
     thumb.innerHTML = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 19a2 2 0 01-2 2H3a2 2 0 01-2-2V8a2 2 0 012-2h4l2-3h6l2 3h4a2 2 0 012 2z"/><circle cx="12" cy="13" r="4"/></svg>Add';
   }
 }
- 
+
 // ── SAVE ──
 function saveWalk() {
+  // Prevent double-tap / multiple fire
+  if (saveWalk._saving) return;
+  saveWalk._saving = true;
+
   const storeNum = document.getElementById('f-store-num').value.trim();
-  if (!storeNum) { alert('Please enter a store number before saving.'); goSection(0); return; }
- 
+  if (!storeNum) {
+    saveWalk._saving = false;
+    alert('Please enter a store number before saving.');
+    goSection(0);
+    return;
+  }
+
+  // Show saving indicator on the button
+  const nextBtn = document.getElementById('next-btn');
+  const origText = nextBtn ? nextBtn.textContent : '';
+  if (nextBtn) { nextBtn.textContent = 'Saving...'; nextBtn.disabled = true; }
+
   const score = computeScore();
   const walk = {
     id: currentWalkId || ('walk_' + Date.now()),
@@ -1621,26 +1700,45 @@ function saveWalk() {
     photos: [...photos],
     score, savedAt: new Date().toISOString()
   };
- 
+
   if (currentWalkId) {
     const idx = walks.findIndex(w => w.id === currentWalkId);
     if (idx >= 0) walks[idx] = walk; else walks.push(walk);
   } else {
     walks.unshift(walk);
   }
- 
-  // Save locally first so UI updates immediately
-  localStorage.setItem('produce_walks', JSON.stringify(walks));
+
+  // Save locally first — always succeeds regardless of photo size
+  try {
+    localStorage.setItem('produce_walks', JSON.stringify(walks));
+  } catch(storageErr) {
+    // localStorage quota exceeded — save without photos as fallback
+    console.warn('Storage quota exceeded, saving without photos:', storageErr);
+    const walkNoPhotos = {...walk, photos: [], eqPhotos: {}};
+    const walksNoPhotos = walks.map(w => w.id === walk.id ? walkNoPhotos : w);
+    try {
+      localStorage.setItem('produce_walks', JSON.stringify(walksNoPhotos));
+      alert('Walk saved! Note: photos could not be stored locally due to device storage limits, but they are included in this session and will appear in your PDF if you export now.');
+    } catch(e2) {
+      console.error('Critical save failure:', e2);
+    }
+  }
+
+  // Reset save guard and button
+  saveWalk._saving = false;
+  const nextBtnEnd = document.getElementById('next-btn');
+  if (nextBtnEnd) { nextBtnEnd.disabled = false; }
+
   updateHome();
   showView('home');
- 
+
   // Then sync to Google Sheets in background
   syncWalkToSheets(walk);
 }
- 
+
 function syncWalkToSheets(walk) {
   setSyncStatus('saving', 'Saving to Google Sheets...');
- 
+
   // Build a sheets-friendly version (exclude large photo data from sheet rows)
   const sheetData = {
     id: walk.id,
@@ -1684,7 +1782,7 @@ function syncWalkToSheets(walk) {
     photoCount: (walk.photos || []).length,
     dates: walk.dates, shrinkLevel: walk.shrinkLevel
   };
- 
+
   fetch(SHEETS_URL, {
     method: 'POST',
     mode: 'no-cors',
@@ -1701,7 +1799,7 @@ function syncWalkToSheets(walk) {
     setTimeout(() => setSyncStatus('idle', ''), 5000);
   });
 }
- 
+
 function setSyncStatus(status, message) {
   syncStatus = status;
   const dot = document.getElementById('sync-dot');
@@ -1724,20 +1822,20 @@ function setSyncStatus(status, message) {
     dot.style.animation = '';
   }
 }
- 
+
 // ── DETAIL VIEW ──
 function openWalk(id) {
   const walk = walks.find(w => w.id === id);
   if (!walk) return;
   currentWalkId = id;
   const { grade, sub } = gradeFromScore(walk.score);
- 
+
   document.getElementById('d-store').textContent = `#${walk.storeNum} ${walk.storeName}`;
   document.getElementById('d-date').textContent = `${formatDate(walk.date)}${walk.time ? ' · ' + walk.time : ''} · ${walk.rc || ''}`;
   document.getElementById('d-score').textContent = walk.score || '—';
   document.getElementById('d-grade').textContent = grade;
   document.getElementById('d-grade-sub').textContent = sub;
- 
+
   const ratingLabel = v => {
     if (!v) return '<span style="color:var(--text-muted)">Not rated</span>';
     const cls = v >= 4 ? 'rb-green' : v >= 3 ? 'rb-amber' : 'rb-red';
@@ -1746,15 +1844,15 @@ function openWalk(id) {
   };
   const yn = b => b ? '✅ Yes' : '❌ No';
   const tf = v => v ? `${v}°F` : '—';
- 
+
   let html = '';
- 
+
   if (walk.summary) html += `<div class="detail-card">
     <div class="detail-card-title">Executive Summary</div>
     <div class="field-row"><p style="font-size:14px;line-height:1.6;color:var(--text-primary)">${walk.summary}</p></div>
     ${walk.followup ? `<div class="field-row"><div class="detail-row-label">Follow-Up Items</div><p style="font-size:13px;line-height:1.5;color:var(--text-secondary);white-space:pre-line">${walk.followup}</p></div>` : ''}
   </div>`;
- 
+
   html += `<div class="detail-card">
     <div class="detail-card-title">Department Ratings</div>
     <div class="detail-row"><div><div class="detail-row-label">Cleanliness</div></div><div>${ratingLabel(walk.cleanliness)}</div></div>
@@ -1764,7 +1862,7 @@ function openWalk(id) {
     <div class="detail-row"><div><div class="detail-row-label">Promo Execution</div></div><div>${ratingLabel(walk.promo)}</div></div>
     ${walk.deptNotes ? `<div class="detail-row"><div class="detail-row-label">Notes</div></div><div class="field-row"><p style="font-size:13px;color:var(--text-secondary);line-height:1.5">${walk.deptNotes}</p></div>` : ''}
   </div>`;
- 
+
   html += `<div class="detail-card">
     <div class="detail-card-title">Quality Ratings</div>
     <div class="detail-row"><div><div class="detail-row-label">Wet Rack / Service Case</div></div><div>${ratingLabel(walk.wet)}</div></div>
@@ -1776,7 +1874,7 @@ function openWalk(id) {
     ${walk.dates ? `<div class="detail-row"><div><div class="detail-row-label">Date Code Compliance</div></div><div style="font-size:13px;text-align:right;max-width:60%">${walk.dates}</div></div>` : ''}
     ${walk.qualityNotes ? `<div class="field-row"><p style="font-size:13px;color:var(--text-secondary);line-height:1.5;white-space:pre-line">${walk.qualityNotes}</p></div>` : ''}
   </div>`;
- 
+
   html += `<div class="detail-card">
     <div class="detail-card-title">Shrink & Temps</div>
     <div class="detail-row"><div><div class="detail-row-label">Shrink Control</div></div><div>${ratingLabel(walk.shrink)}</div></div>
@@ -1793,7 +1891,7 @@ function openWalk(id) {
     <div class="detail-row"><div><div class="detail-row-label">Refrigeration OK</div></div><div style="font-size:14px">${yn(walk.refrigeration)}</div></div>
     ${walk.shrinkNotes ? `<div class="field-row"><p style="font-size:13px;color:var(--text-secondary);line-height:1.5;white-space:pre-line">${walk.shrinkNotes}</p></div>` : ''}
   </div>`;
- 
+
   html += `<div class="detail-card">
     <div class="detail-card-title">Team</div>
     <div class="detail-row"><div><div class="detail-row-label">Team Engagement</div></div><div>${ratingLabel(walk.team)}</div></div>
@@ -1803,7 +1901,7 @@ function openWalk(id) {
     ${walk.teamNotes ? `<div class="field-row"><div class="detail-row-label" style="margin-bottom:4px">Team Notes</div><p style="font-size:13px;color:var(--text-secondary);line-height:1.5;white-space:pre-line">${walk.teamNotes}</p></div>` : ''}
     ${walk.actionItems ? `<div class="field-row"><div class="detail-row-label" style="margin-bottom:4px">Action Items</div><p style="font-size:13px;color:var(--text-secondary);line-height:1.5;white-space:pre-line">${walk.actionItems}</p></div>` : ''}
   </div>`;
- 
+
   // Equipment card
   const eqItems = [
     {label: 'Floral Crates', status: walk.eqFloralCrates, notes: walk.eqFloralCratesNotes, photo: walk.eqPhotos && walk.eqPhotos['floral-crates']},
@@ -1829,7 +1927,7 @@ function openWalk(id) {
         </div>`;
       }).join('') + `</div>`;
   }
- 
+
   if (walk.photos && walk.photos.length) {
     html += `<div class="detail-card">
       <div class="detail-card-title">Photos (${walk.photos.length})</div>
@@ -1837,11 +1935,11 @@ function openWalk(id) {
       ${walk.photoNotes ? `<div class="field-row"><p style="font-size:13px;color:var(--text-secondary);line-height:1.5">${walk.photoNotes}</p></div>` : ''}
     </div>`;
   }
- 
+
   document.getElementById('detail-body').innerHTML = html;
   showView('detail');
 }
- 
+
 function editCurrentWalk() {
   const walk = walks.find(w => w.id === currentWalkId);
   if (!walk) return;
@@ -1907,7 +2005,7 @@ function editCurrentWalk() {
   goSection(0);
   showView('form');
 }
- 
+
 function deleteCurrentWalk() {
   if (!confirm('Delete this store walk? This cannot be undone.')) return;
   walks = walks.filter(w => w.id !== currentWalkId);
@@ -1918,19 +2016,19 @@ function deleteCurrentWalk() {
   setSyncStatus('ok', 'Walk deleted locally');
   setTimeout(() => setSyncStatus('idle', ''), 3000);
 }
- 
+
 // ── PDF GENERATION ──
 function generateAndSharePDF() {
   const walk = walks.find(w => w.id === currentWalkId);
   if (!walk) return;
- 
+
   const { jsPDF } = window.jspdf;
   const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'letter' });
- 
+
   const W = 215.9, margin = 18, col = W - margin * 2;
   const PAGE_BOTTOM = 268; // usable bottom before footer
   let y = 0;
- 
+
   // ── CORE HELPERS ──
   const hex2rgb = hex => [
     parseInt(hex.slice(1,3),16),
@@ -1940,7 +2038,7 @@ function generateAndSharePDF() {
   const setColor = hex => doc.setTextColor(...hex2rgb(hex));
   const setFill  = hex => doc.setFillColor(...hex2rgb(hex));
   const setDraw  = hex => doc.setDrawColor(...hex2rgb(hex));
- 
+
   // Smart page break — ensures header never orphans at bottom
   // minKeep = minimum content height that must fit on same page as header
   const checkPage = (needed = 10) => {
@@ -1949,7 +2047,7 @@ function generateAndSharePDF() {
       y = margin;
     }
   };
- 
+
   // Strip emojis and clean text for PDF rendering
   const cleanText = str => {
     if (!str) return '—';
@@ -1961,16 +2059,16 @@ function generateAndSharePDF() {
       .replace(/[^-~]/g, '')   // remove non-ASCII
       .trim() || '—';
   };
- 
+
   // Yes/No with clean symbols (no emoji)
   const yn = v => v ? 'Yes  ✓' : 'No  ✗';
- 
+
   // Rating text
   const ratingText = v => {
     if (!v) return null; // null = skip this row
     return `${v}/5  ${['','Poor','Below Avg','Average','Good','Excellent'][v]}`;
   };
- 
+
   // Clean status label for equipment
   const eqStatus = s => {
     if (!s) return null;
@@ -1979,7 +2077,7 @@ function generateAndSharePDF() {
     if (s.includes('Replace')) return 'Replace — Immediate Action Needed';
     return cleanText(s);
   };
- 
+
   // Clean date codes / shrink level labels
   const cleanLabel = s => {
     if (!s) return null;
@@ -1987,7 +2085,7 @@ function generateAndSharePDF() {
       .replace(/✅\s*/g,'').replace(/⚠️\s*/g,'').replace(/🔴\s*/g,'')
       .replace(/[^-~]/g,'').trim() || null;
   };
- 
+
   // ── SECTION HEADER ──
   // Accepts a minKeep value so header + first N rows never split
   const sectionHeader = (title, minKeep = 30) => {
@@ -2002,7 +2100,7 @@ function generateAndSharePDF() {
     doc.text(title.toUpperCase(), margin + 5, y + 7);
     y += 14;
   };
- 
+
   // ── ROW HELPER ──
   // Left label, right value — wraps long values, pushes y accordingly
   const row = (label, value) => {
@@ -2010,37 +2108,37 @@ function generateAndSharePDF() {
     const valStr = String(value);
     const labelMaxW = 90;
     const valueMaxW = col - labelMaxW - 4;
- 
+
     // Measure wrapped lines
     doc.setFont('helvetica','normal'); doc.setFontSize(8.5);
     const valueLines = doc.splitTextToSize(valStr, valueMaxW);
     const rowH = Math.max(9, valueLines.length * 5.2 + 4);
- 
+
     checkPage(rowH);
- 
+
     // Background alternate rows for readability
     setFill('#f9fcfa');
     doc.rect(margin, y, col, rowH, 'F');
     setDraw('#dceee4');
     doc.setLineWidth(0.2);
     doc.line(margin, y + rowH, margin + col, y + rowH);
- 
+
     // Label
     doc.setFont('helvetica','normal');
     doc.setFontSize(8.5);
     setColor('#5a7a6a');
     doc.text(label, margin + 4, y + 6);
- 
+
     // Value — bold if short, normal if long
     const isBold = valStr.length <= 35;
     doc.setFont('helvetica', isBold ? 'bold' : 'normal');
     doc.setFontSize(8.5);
     setColor('#0d2118');
     doc.text(valueLines, margin + col - 4, y + 6, { align: 'right' });
- 
+
     y += rowH;
   };
- 
+
   // ── NOTES BLOCK ──
   // Full-width indented notes paragraph
   const notesBlock = (label, text) => {
@@ -2060,10 +2158,10 @@ function generateAndSharePDF() {
     doc.text(lines, margin + 6, y + 11);
     y += lines.length * 5.2 + 12;
   };
- 
+
   // ── SPACER ──
   const spacer = (h = 4) => { y += h; };
- 
+
   // ══════════════════════════════════════════
   // PAGE 1 HEADER
   // ══════════════════════════════════════════
@@ -2071,13 +2169,13 @@ function generateAndSharePDF() {
   doc.rect(0, 0, W, 40, 'F');
   setFill('#2e7a50');
   doc.rect(0, 36, W, 4, 'F');
- 
+
   // Title
   doc.setFont('helvetica','bold');
   doc.setFontSize(20);
   setColor('#ffffff');
   doc.text('PRODUCE STORE WALK', margin, 14);
- 
+
   // Subtitle line
   doc.setFont('helvetica','normal');
   doc.setFontSize(10);
@@ -2089,7 +2187,7 @@ function generateAndSharePDF() {
     doc.setFontSize(8.5); setColor('#b3e8cc');
     doc.text(`PM Present: ${walk.pm}`, margin, 35);
   }
- 
+
   // Score badge
   const { grade } = gradeFromScore(walk.score);
   setFill('#2e7a50');
@@ -2102,9 +2200,9 @@ function generateAndSharePDF() {
   doc.setFont('helvetica','bold'); doc.setFontSize(6.5);
   setColor('#d4f4e4');
   doc.text(grade.toUpperCase(), W - margin - 18, 29, { align: 'center' });
- 
+
   y = 48;
- 
+
   // ── INFO BAR ──
   const infoItems = [
     ['District', walk.district || '—'],
@@ -2136,7 +2234,7 @@ function generateAndSharePDF() {
     doc.text(val, x, y + 13, { align: 'center' });
   });
   y += 20;
- 
+
   // ══════════════════════════════════════════
   // SECTION ORDER (per your preference):
   // 1. Executive Summary & Action Items
@@ -2149,7 +2247,7 @@ function generateAndSharePDF() {
   // 8. Walk Notes
   // 9. Photos
   // ══════════════════════════════════════════
- 
+
   // ── 1. EXECUTIVE SUMMARY ──
   if (walk.summary || walk.followup) {
     sectionHeader('Executive Summary & Action Items', 20);
@@ -2158,7 +2256,7 @@ function generateAndSharePDF() {
     if (walk.actionItems) notesBlock('Action Items', walk.actionItems);
     spacer(4);
   }
- 
+
   // ── 2. DEPARTMENT OVERVIEW ──
   const deptRatings = [
     ['Cleanliness', ratingText(walk.cleanliness)],
@@ -2173,7 +2271,7 @@ function generateAndSharePDF() {
     if (walk.deptNotes) { spacer(2); notesBlock('Department Notes', walk.deptNotes); }
     spacer(4);
   }
- 
+
   // ── 3. PRODUCT QUALITY ──
   const qualRatings = [
     ['Wet Rack / Service Case', ratingText(walk.wet)],
@@ -2191,7 +2289,7 @@ function generateAndSharePDF() {
     if (walk.qualityNotes) { spacer(2); notesBlock('Quality Notes', walk.qualityNotes); }
     spacer(4);
   }
- 
+
   // ── 4. SHRINK & WASTE ──
   const shrinkRows = [
     ['Shrink Control Rating', ratingText(walk.shrink)],
@@ -2207,7 +2305,7 @@ function generateAndSharePDF() {
     if (walk.shrinkNotes) { spacer(2); notesBlock('Shrink Observations', walk.shrinkNotes); }
     spacer(4);
   }
- 
+
   // ── 5. TEMPERATURES & CONDITIONS ──
   const tempRows = [
     ['Wet Rack Temp', walk.tempWet ? walk.tempWet + ' F' : null],
@@ -2224,7 +2322,7 @@ function generateAndSharePDF() {
     if (walk.tempNotes) { spacer(2); notesBlock('Temperature & Equipment Notes', walk.tempNotes); }
     spacer(4);
   }
- 
+
   // ── 6. TEAM & OPERATIONS ──
   const teamRows = [
     ['Team Engagement', ratingText(walk.team)],
@@ -2238,7 +2336,7 @@ function generateAndSharePDF() {
     if (walk.teamNotes) { spacer(2); notesBlock('Team Notes / Coaching', walk.teamNotes); }
     spacer(4);
   }
- 
+
   // ── 7. EQUIPMENT CONDITIONS ──
   const eqPhotoKeys = ['floral-crates','shelving','jsi','euro','misc'];
   const eqLabels = {
@@ -2276,14 +2374,14 @@ function generateAndSharePDF() {
     });
     spacer(4);
   }
- 
+
   // ── 8. WALK NOTES ──
   if (walk.walkNotes && walk.walkNotes.trim()) {
     sectionHeader('Walk Notes', 16);
     notesBlock('General Observations', walk.walkNotes);
     spacer(4);
   }
- 
+
   // ── 9. PHOTOS ──
   if (walk.photos && walk.photos.length) {
     sectionHeader(`Walk Photos  (${walk.photos.length})`, 20);
@@ -2314,7 +2412,7 @@ function generateAndSharePDF() {
     }
     spacer(4);
   }
- 
+
   // ── FOOTER ON EVERY PAGE ──
   const pageCount = doc.internal.getNumberOfPages();
   for (let p = 1; p <= pageCount; p++) {
@@ -2329,12 +2427,12 @@ function generateAndSharePDF() {
     doc.text('Publix Super Markets  ·  Miami Division  ·  Produce Department', margin, 282);
     doc.text(`Page ${p} of ${pageCount}`, W - margin, 282, { align: 'right' });
   }
- 
+
   // ── GENERATE & SHARE ──
   const fname = `StoreWalk_${walk.storeNum}_${walk.date}.pdf`;
   const pdfBlob = doc.output('blob');
   const pdfUrl = URL.createObjectURL(pdfBlob);
- 
+
   if (navigator.share && navigator.canShare) {
     const file = new File([pdfBlob], fname, { type: 'application/pdf' });
     if (navigator.canShare({ files: [file] })) {
@@ -2346,16 +2444,16 @@ function generateAndSharePDF() {
   const a = document.createElement('a');
   a.href = pdfUrl; a.download = fname; a.click();
 }
- 
+
 // ── INIT ──
 // Add pulse animation style
 const styleEl = document.createElement('style');
 styleEl.textContent = '@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.3} }';
 document.head.appendChild(styleEl);
- 
+
 // Load walks from Google Sheets on startup, merge with local
 loadWalksFromSheets();
- 
+
 function loadWalksFromSheets() {
   setSyncStatus('saving', 'Loading walks...');
   fetch(SHEETS_URL + '?action=getAll', { mode: 'no-cors' })
