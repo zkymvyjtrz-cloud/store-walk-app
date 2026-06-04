@@ -672,11 +672,7 @@
         </div>
         <div class="field-row">
           <label class="field-label">District</label>
-          <select class="field-input" id="f-district">
-            <option value="">Select district...</option>
-            <option>District 1</option><option>District 2</option><option>District 3</option>
-            <option>District 4</option><option>District 5</option><option>District 6</option>
-          </select>
+          <input class="field-input" id="f-district" type="text" placeholder="e.g. District 3 — Broward North">
         </div>
         <div class="field-row">
           <label class="field-label">Walk Date</label>
@@ -1447,7 +1443,59 @@ function nextSection() { if (currentSection < TOTAL_SECTIONS - 1) goSection(curr
 function prevSection() { if (currentSection > 0) goSection(currentSection - 1); }
 
 function confirmCancel() {
-  if (confirm('Discard this walk? All unsaved data will be lost.')) showView('home');
+  // window.confirm() is blocked in some sandboxed environments (artifact viewer, MDM browsers)
+  // Use inline confirmation overlay instead — works everywhere
+  showCancelConfirm();
+}
+
+function showCancelConfirm() {
+  // Remove any existing overlay
+  const existing = document.getElementById('cancel-overlay');
+  if (existing) existing.remove();
+
+  const overlay = document.createElement('div');
+  overlay.id = 'cancel-overlay';
+  overlay.style.cssText = `
+    position: fixed; inset: 0; z-index: 9999;
+    background: rgba(13,33,24,0.7);
+    display: flex; align-items: center; justify-content: center;
+    padding: 24px;
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+  `;
+  overlay.innerHTML = `
+    <div style="
+      background: #fff; border-radius: 20px;
+      padding: 28px 24px; max-width: 320px; width: 100%;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+      text-align: center;
+    ">
+      <div style="font-size: 36px; margin-bottom: 12px;">⚠️</div>
+      <div style="font-family:'DM Sans',sans-serif; font-size:17px; font-weight:700; color:#0d2118; margin-bottom:8px;">
+        Discard this walk?
+      </div>
+      <div style="font-family:'DM Sans',sans-serif; font-size:14px; color:#7a9988; margin-bottom:24px; line-height:1.5;">
+        All unsaved data will be lost. This cannot be undone.
+      </div>
+      <div style="display:flex; gap:10px;">
+        <button onclick="document.getElementById('cancel-overlay').remove()" style="
+          flex:1; padding:14px; border-radius:12px;
+          background:#f2fbf6; border:1.5px solid #d4e8dc;
+          font-family:'DM Sans',sans-serif; font-size:15px; font-weight:600;
+          color:#3d5c4a; cursor:pointer;
+          touch-action:manipulation;
+        ">Keep Editing</button>
+        <button onclick="document.getElementById('cancel-overlay').remove(); resetForm(); showView('home');" style="
+          flex:1; padding:14px; border-radius:12px;
+          background:#c0392b; border:none;
+          font-family:'DM Sans',sans-serif; font-size:15px; font-weight:600;
+          color:#fff; cursor:pointer;
+          touch-action:manipulation;
+        ">Discard</button>
+      </div>
+    </div>
+  `;
+  document.body.appendChild(overlay);
 }
 
 // ── RATINGS ──
